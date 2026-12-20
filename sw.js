@@ -1,7 +1,7 @@
 // Garde l'écran de l'application sur le téléphone pour qu'elle s'ouvre tout de suite,
 // et affiche les notifications envoyées par le serveur.
 importScripts('config.js');
-const VERSION = 'ayeka-ca-2026-12-20e';
+const VERSION = 'ayeka-ca-2026-12-20f';
 const COQUILLE = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-64.png'];
 
 self.addEventListener('install', (e) => {
