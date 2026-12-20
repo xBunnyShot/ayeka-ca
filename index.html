@@ -89,6 +89,12 @@ h2:first-child{margin-top:4px}
 .lb .n{font-family:var(--serif);font-size:18px;color:var(--gold);text-align:center}
 .bar{height:6px;border-radius:3px;background:var(--pale2);margin-top:5px;overflow:hidden}
 .bar div{height:100%;background:var(--teal2);border-radius:3px}
+.insc{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.insc:last-child,.alr:last-child{border-bottom:0}
+.insc span{color:var(--muted);font-size:13px;text-align:right}
+.alr{padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.alr b{color:var(--bad)}
+.evt .bar{margin-top:8px}
 .feed{padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
 .feed:last-child{border:0}
 .feed b{font-weight:700}
@@ -278,7 +284,7 @@ const BOOT = (function () {
   if (token && history.replaceState) history.replaceState(null, '', location.pathname + '?m=' + encodeURIComponent(token));
   // Le service worker en a besoin pour aller chercher le texte des notifications.
   if (token && window.caches) caches.open('ayeka-ca-meta').then((c) => c.put('__jeton', new Response(token))).catch(() => {});
-  return {token: token, fait: q.get('fait') || ''};
+  return {token: token, fait: q.get('fait') || '', vue: q.get('vue') || ''};
 })();
 const STANDALONE = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -582,6 +588,8 @@ function rAccueil() {
     el('div', {class: 'big'}, ag.titre),
     el('div', {class: 'muted'}, dlong(ag.date) + ' · ' + dans(ag.date) + (ag.lieu ? ' · ' + ag.lieu : ''))));
 
+  const evt = carteEvenement();
+  if (evt) box.append(evt);
   const inst = carteInstall();
   if (inst) box.append(inst);
   const ouverts = S.missions.filter((m) => m.ouvert && !m.moi && interesse(m));
@@ -804,9 +812,73 @@ function rCA() {
   }
 }
 
+/* ---------- HelloAsso en direct ---------- */
+const eur = (n) => (Math.round(Number(n) || 0)).toLocaleString('fr-FR') + ' €';
+function evol(a, b) {
+  if (!b) return null;
+  const p = Math.round(100 * (a - b) / b);
+  return el('span', {class: 'pill ' + (p >= 0 ? 'hausse' : 'baisse')}, (p > 0 ? '+' : '') + p + ' % sur un an');
+}
+function kpiD(l, v, pill) { return el('div', {class: 'kpi'}, el('div', {class: 'l'}, l), el('div', {class: 'v'}, v), pill); }
+function heureMaj(s) { const m = String(s || '').match(/^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})/); if (!m) return ''; return (m[1] === S.aujourdhui ? 'aujourd\'hui à ' : 'le ' + dfr(m[1]) + ' à ') + m[2].replace(':', 'h'); }
+function evtCard(e) {
+  const quand = e.debut ? dlong(e.debut) + (e.heure ? ', ' + e.heure.replace(':', 'h') : '') + ' · ' + dans(e.debut) : 'Sans date';
+  const taux = e.jauge ? Math.min(100, Math.round(100 * e.inscrits / e.jauge)) : 0;
+  return el('div', {class: 'card evt'},
+    el('div', {class: 'mission'}, dateBadge({date: e.debut, type: 'Évt'}),
+      el('div', {class: 'grow'}, el('div', {class: 'tag'}, quand), el('h3', {}, e.titre),
+        el('p', {}, el('b', {}, e.inscrits + ' inscrit' + (e.inscrits > 1 ? 's' : '')), e.jauge ? ' sur ' + e.jauge + ' places (' + taux + ' %)' : '', e.recette ? ' · ' + eur(e.recette) : ''),
+        e.jauge ? el('div', {class: 'bar'}, el('div', {style: 'width:' + taux + '%' + (taux >= 80 ? ';background:var(--gold)' : '')})) : null,
+        el('p', {}, e.j7 ? '+' + e.j7 + ' ces 7 derniers jours' : 'Aucune inscription ces 7 derniers jours'),
+        e.tarifs && e.tarifs.length > 1 ? el('p', {}, e.tarifs.map((t) => t.nom + ' : ' + t.n).join(' · ')) : null,
+        el('div', {class: 'act'}, e.inscrits ? el('button', {class: 'btn small', onclick: () => sheetInscrits(e)}, 'Voir les inscrits') : null,
+          e.url && /^https:/.test(e.url) ? el('a', {class: 'btn small ghost', href: e.url, target: '_blank', rel: 'noopener'}, 'Page HelloAsso') : null))));
+}
+async function sheetInscrits(e) {
+  const liste = el('div', {}, el('div', {class: 'sk'}), el('div', {class: 'sk'}));
+  openSheet(el('div', {}, el('h3', {id: 'sh-title', class: 'sh-t'}, e.titre),
+    el('p', {class: 'muted'}, e.inscrits + ' inscrit' + (e.inscrits > 1 ? 's' : '') + (e.debut ? ' · ' + dlong(e.debut) : '')),
+    el('p', {class: 'muted', style: 'font-size:13px'}, 'Liste réservée au CA : ne pas la diffuser.'), liste,
+    el('div', {class: 'act'}, el('button', {class: 'btn ghost', onclick: closeSheet}, 'Fermer'))));
+  try {
+    const r = await call('apiInscrits', BOOT.token, e.cle);
+    if (r && r.erreur) return lienInvalide();
+    liste.replaceChildren(...(r.length ? r.map((x) => el('div', {class: 'insc'}, el('div', {}, el('b', {}, x.nom), x.payeur ? el('div', {class: 'muted', style: 'font-size:13px'}, 'Inscrit par ' + x.payeur) : null), el('span', {}, x.tarif || '', el('br'), x.date ? dfr(x.date) : ''))) : [el('p', {class: 'muted'}, 'Personne pour l\'instant.')]));
+  } catch (err) { liste.replaceChildren(el('div', {class: 'err'}, String(err))); }
+}
+function rDirect(box) {
+  const D = S.direct;
+  if (!D) return;
+  box.append(el('h2', {id: 'direct'}, 'En direct'));
+  box.append(el('p', {class: 'sub'}, 'Depuis HelloAsso, mis à jour ' + heureMaj(D.maj) + '. Comparaison avec la même date l\'an dernier.'));
+  box.append(el('div', {class: 'kpis'},
+    kpiD('Encaissé ce mois-ci', eur(D.mois.recettes), evol(D.mois.recettes, D.mois.recettesN1)),
+    kpiD('Dons ce mois-ci', eur(D.mois.dons), evol(D.mois.dons, D.mois.donsN1)),
+    kpiD('Adhésions depuis janvier', D.annee.adhesions, evol(D.annee.adhesions, D.annee.adhesionsN1)),
+    kpiD('Inscriptions aux événements depuis janvier', D.annee.inscriptions, evol(D.annee.inscriptions, D.annee.inscriptionsN1))));
+  box.append(el('h2', {}, 'Événements à venir'));
+  if (D.evenements.length) D.evenements.forEach((e) => box.append(evtCard(e)));
+  else box.append(el('div', {class: 'card pale'}, el('p', {class: 'muted', style: 'margin:0'}, 'Aucune billetterie ouverte sur HelloAsso.')));
+  if (D.alertes.length) {
+    box.append(el('h2', {}, 'À vérifier'));
+    box.append(el('div', {class: 'card'}, D.alertes.map((a) => el('div', {class: 'alr'}, el('b', {}, a.etat), ' · ' + a.qui + ' · ' + eur(a.montant), el('div', {class: 'muted', style: 'font-size:13px'}, dfr(a.d) + (a.titre ? ' · ' + a.titre : ''))))));
+  }
+}
+function carteEvenement() {
+  const D = S.direct;
+  if (!D) return null;
+  const e = D.evenements.find((x) => x.debut && ecart(S.aujourdhui, x.debut) >= 0 && ecart(S.aujourdhui, x.debut) <= 14);
+  if (!e) return null;
+  return el('div', {class: 'card pale', style: 'cursor:pointer', onclick: () => { go('chiffres'); const h = $('#direct'); if (h) h.scrollIntoView(); }},
+    el('div', {class: 'kick'}, 'Prochain événement · ' + dans(e.debut)),
+    el('div', {class: 'big'}, e.titre),
+    el('div', {class: 'muted'}, e.inscrits + ' inscrit' + (e.inscrits > 1 ? 's' : '') + (e.jauge ? ' sur ' + e.jauge : '') + (e.j7 ? ' · +' + e.j7 + ' cette semaine' : '') + ' · voir le détail'));
+}
+
 function rChiffres() {
   const box = $('#chiffres'); box.replaceChildren();
-  box.append(el('h2', {}, 'Nos chiffres'));
+  rDirect(box);
+  box.append(el('h2', {}, S.direct ? 'Bilan' : 'Nos chiffres'));
   box.append(el('p', {class: 'sub'}, 'L\'essentiel, mis à jour à chaque nouvel export.'));
   box.append(el('div', {class: 'kpis'}, S.chiffres.map((k) => el('div', {class: 'kpi'}, el('div', {class: 'l'}, k.libelle), el('div', {class: 'v'}, k.valeur),
     k.comparaison && !/^#/.test(k.comparaison) ? el('span', {class: 'pill ' + (k.tendance || '')}, k.comparaison) : null, k.phrase ? el('div', {class: 'ph'}, k.phrase) : null))));
@@ -1070,7 +1142,8 @@ document.addEventListener('visibilitychange', async () => {
     const r = await call('apiEtat', BOOT.token);
     if (r && r.erreur) return lienInvalide();
     maj(r);
-    if (BOOT.fait) { const g = S.mes.find((x) => x.id === BOOT.fait && x.statut === 'Pris'); if (g) sheetFait(g); }
+    if (BOOT.vue === 'direct') { go('chiffres'); const h = $('#direct'); if (h) h.scrollIntoView(); }
+    else if (BOOT.fait) { const g = S.mes.find((x) => x.id === BOOT.fait && x.statut === 'Pris'); if (g) sheetFait(g); }
     else if (!(S.chabbat && S.chabbat.actif)) rappelOuverture();
     pushEntretien();
   } catch (e) {
