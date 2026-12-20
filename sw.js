@@ -1,6 +1,6 @@
 // Garde l'écran de l'application sur le téléphone pour qu'elle s'ouvre tout de suite.
 // Les données viennent toujours du serveur ; rien n'est mis en cache côté Google.
-const VERSION = 'ayeka-ca-2026-12-20';
+const VERSION = 'ayeka-ca-2026-12-20b';
 const COQUILLE = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-64.png'];
 
 self.addEventListener('install', (e) => {

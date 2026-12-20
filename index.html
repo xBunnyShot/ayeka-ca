@@ -778,7 +778,7 @@ function rChiffres() {
   box.append(el('h2', {}, 'Nos chiffres'));
   box.append(el('p', {class: 'sub'}, 'L\'essentiel, mis à jour à chaque nouvel export.'));
   box.append(el('div', {class: 'kpis'}, S.chiffres.map((k) => el('div', {class: 'kpi'}, el('div', {class: 'l'}, k.libelle), el('div', {class: 'v'}, k.valeur),
-    k.comparaison ? el('span', {class: 'pill ' + (k.tendance || '')}, k.comparaison) : null, k.phrase ? el('div', {class: 'ph'}, k.phrase) : null))));
+    k.comparaison && !/^#/.test(k.comparaison) ? el('span', {class: 'pill ' + (k.tendance || '')}, k.comparaison) : null, k.phrase ? el('div', {class: 'ph'}, k.phrase) : null))));
   if (S.lecteurs.length) {
     const max = Math.max(...S.lecteurs.map((l) => l.montees), 1);
     box.append(el('h2', {}, 'Nos lecteurs les plus fidèles'));
