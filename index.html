@@ -727,32 +727,47 @@ async function lancerQuiz() {
     question(qs, 0, 0);
   } catch (e) { closeSheet(); toast(e); }
 }
+let quizEnCours = [];
 function question(qs, i, score) {
   const q = qs[i];
+  if (i === 0) quizEnCours = [];
   const exp = el('div', {});
   const suivant = el('button', {class: 'btn', hidden: true}, i + 1 < qs.length ? 'Question suivante' : 'Voir mon score');
-  const boutons = q.choix.map((c) => el('button', {class: 'q-choice', onclick: async () => {
+  const note = el('p', {class: 'err', hidden: true});
+  const afficher = (c, bonne, explication, source) => {
+    const juste = c === bonne;
+    boutons.forEach((b) => { if (b.textContent === bonne) b.classList.add('good'); else if (b.textContent === c) b.classList.add('bad'); });
+    exp.replaceChildren(el('p', {style: 'font-weight:700;margin:12px 0 4px;color:' + (juste ? 'var(--ok)' : 'var(--bad)')}, juste ? 'Juste ! +' + XP_Q + ' XP' : 'Pas tout à fait.'),
+      el('p', {class: 'muted', style: 'margin:0'}, explication || ''), source ? el('p', {class: 'muted', style: 'font-size:12px;margin:6px 0 0'}, 'Source : ' + source) : null, note);
+    score += juste ? 1 : 0;
+    suivant.hidden = false;
+    suivant.onclick = () => (i + 1 < qs.length ? question(qs, i + 1, score) : finQuiz(score, qs.length));
+  };
+  const boutons = q.choix.map((c) => el('button', {class: 'q-choice', onclick: () => {
     boutons.forEach((b) => { b.disabled = true; });
-    try {
-      const r = await call('apiRepondre', BOOT.token, q.id, c);
-      boutons.forEach((b) => { if (b.textContent === r.bonne) b.classList.add('good'); else if (b.textContent === c) b.classList.add('bad'); });
-      exp.replaceChildren(el('p', {style: 'font-weight:700;margin:12px 0 4px;color:' + (r.juste ? 'var(--ok)' : 'var(--bad)')}, r.juste ? 'Juste ! +' + XP_Q + ' XP' : 'Pas tout à fait.'),
-        el('p', {class: 'muted', style: 'margin:0'}, r.explication), r.source ? el('p', {class: 'muted', style: 'font-size:12px;margin:6px 0 0'}, 'Source : ' + r.source) : null);
-      S = r.etat; score += r.juste ? 1 : 0;
-      suivant.hidden = false;
-      suivant.onclick = () => (i + 1 < qs.length ? question(qs, i + 1, score) : finQuiz(score, qs.length));
-    } catch (e) { exp.replaceChildren(el('p', {class: 'err'}, String(e))); }
+    const envoi = call('apiRepondre', BOOT.token, q.id, c);
+    if (q.bonne !== undefined) {
+      // Correction immédiate ; l'enregistrement se fait en arrière-plan.
+      afficher(c, q.bonne, q.explication, q.source);
+      quizEnCours.push(envoi.catch((e) => { note.textContent = 'Réponse non enregistrée : ' + e; note.hidden = false; }));
+    } else {
+      // Ancien serveur : on attend sa correction.
+      exp.replaceChildren(el('p', {class: 'muted'}, 'Correction…'));
+      envoi.then((r) => afficher(c, r.bonne, r.explication, r.source)).catch((e) => { exp.replaceChildren(el('p', {class: 'err'}, String(e))); });
+      quizEnCours.push(envoi.catch(() => {}));
+    }
   }}, c));
   openSheet(el('div', {},
     el('div', {class: 'q-meta'}, el('div', {class: 'kick'}, q.theme), el('div', {class: 'dots'}, qs.map((_, k) => el('i', {class: k <= i ? 'on' : ''})))),
     el('h3', {id: 'sh-title', style: 'font-size:21px'}, q.question), boutons, exp, el('div', {class: 'act'}, suivant)));
 }
 function finQuiz(score, n) {
-  maj(S);
   openSheet(el('div', {style: 'text-align:center;padding:6px 0'},
     el('div', {class: 'kick'}, 'Quiz de la semaine'), el('div', {class: 'levelup'}, score + ' / ' + n),
     el('p', {class: 'muted'}, score === n ? 'Sans faute. Rav Lamm serait content.' : score ? 'Bien joué. Les explications restent dans ta mémoire, c\'est le but.' : 'On apprend surtout de ses erreurs.'),
     el('div', {class: 'act'}, el('button', {class: 'btn gold', onclick: closeSheet}, 'Fermer'))));
+  // Les points et le rang se mettent à jour quand toutes les réponses sont enregistrées.
+  Promise.allSettled(quizEnCours).then(() => call('apiEtat', BOOT.token)).then((r) => { if (r && !r.erreur) maj(r); }).catch(() => {});
 }
 
 function rCA() {
