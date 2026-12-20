@@ -854,8 +854,9 @@ function rDirect(box) {
   box.append(el('div', {class: 'kpis'},
     kpiD('Encaissé ce mois-ci', eur(D.mois.recettes), evol(D.mois.recettes, D.mois.recettesN1)),
     kpiD('Dons ce mois-ci', eur(D.mois.dons), evol(D.mois.dons, D.mois.donsN1)),
-    kpiD('Adhésions depuis janvier', D.annee.adhesions, evol(D.annee.adhesions, D.annee.adhesionsN1)),
-    kpiD('Inscriptions aux événements depuis janvier', D.annee.inscriptions, evol(D.annee.inscriptions, D.annee.inscriptionsN1))));
+    kpiD('Adhésions ce mois-ci', D.mois.adhesions, evol(D.mois.adhesions, D.mois.adhesionsN1)),
+    D.mois.inscriptions === undefined ? kpiD('Inscriptions depuis janvier', D.annee.inscriptions, evol(D.annee.inscriptions, D.annee.inscriptionsN1))
+      : kpiD('Inscriptions ce mois-ci', D.mois.inscriptions, evol(D.mois.inscriptions, D.mois.inscriptionsN1))));
   box.append(el('h2', {}, 'Événements à venir'));
   if (D.evenements.length) D.evenements.forEach((e) => box.append(evtCard(e)));
   else box.append(el('div', {class: 'card pale'}, el('p', {class: 'muted', style: 'margin:0'}, 'Aucune billetterie ouverte sur HelloAsso.')));
@@ -878,8 +879,8 @@ function carteEvenement() {
 function rChiffres() {
   const box = $('#chiffres'); box.replaceChildren();
   rDirect(box);
-  box.append(el('h2', {}, S.direct ? 'Bilan' : 'Nos chiffres'));
-  box.append(el('p', {class: 'sub'}, 'L\'essentiel, mis à jour à chaque nouvel export.'));
+  box.append(el('h2', {}, S.direct ? 'Depuis janvier' : 'Nos chiffres'));
+  box.append(el('p', {class: 'sub'}, S.direct ? 'Comparé à la même date l\'an dernier. Recettes, adhérents, inscriptions, nouvelles personnes et dons : HelloAsso en direct.' : 'L\'essentiel, mis à jour à chaque nouvel export.'));
   box.append(el('div', {class: 'kpis'}, S.chiffres.map((k) => el('div', {class: 'kpi'}, el('div', {class: 'l'}, k.libelle), el('div', {class: 'v'}, k.valeur),
     k.comparaison && !/^#/.test(k.comparaison) ? el('span', {class: 'pill ' + (k.tendance || '')}, k.comparaison) : null, k.phrase ? el('div', {class: 'ph'}, k.phrase) : null))));
   if (S.lecteurs.length) {
