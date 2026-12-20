@@ -177,6 +177,15 @@ details.rangs summary::-webkit-details-marker{display:none}
 .rg.cur{color:var(--teal);font-weight:700}
 .foot{font-size:12px;color:var(--muted);text-align:center;margin:22px 0 6px}
 .install{display:flex;gap:12px;align-items:flex-start}
+.eng-top .ligne{display:flex;gap:12px;align-items:center}
+.eng-top .ligne .grow div{font-size:13px;color:var(--pale)}
+.eng-top .ligne .t{color:#fff}
+.eng-top .ligne{border-bottom:1px solid rgba(255,255,255,.15)}
+.eng-top .ligne:last-child{border:0}
+.eng-top .retard{color:#ffb4a3!important;font-weight:700}
+.eng-top .proche{color:var(--gold2)!important;font-weight:700}
+.eng-top .btn.small{background:var(--gold);color:var(--ink)}
+.eng-top .lien{color:var(--pale);font-weight:700;font-size:14px;margin-top:10px}
 .install .x{color:var(--muted);font-size:20px;line-height:1;padding:2px 4px}
 .etapes{margin:8px 0 0;padding-left:18px;font-size:14px}
 .etapes li{margin:3px 0}
@@ -267,6 +276,8 @@ const BOOT = (function () {
   try { if (token) localStorage.setItem(CLE_JETON, token); else token = localStorage.getItem(CLE_JETON) || ''; } catch (e) {}
   // On garde ?m= dans l'adresse : sur iPhone, l'icône de l'écran d'accueil reprend l'adresse affichée.
   if (token && history.replaceState) history.replaceState(null, '', location.pathname + '?m=' + encodeURIComponent(token));
+  // Le service worker en a besoin pour aller chercher le texte des notifications.
+  if (token && window.caches) caches.open('ayeka-ca-meta').then((c) => c.put('__jeton', new Response(token))).catch(() => {});
   return {token: token, fait: q.get('fait') || ''};
 })();
 const STANDALONE = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -561,8 +572,12 @@ function engCard(g) {
 /* ---------- vues ---------- */
 function rAccueil() {
   const box = $('#accueil'); box.replaceChildren();
+  const top = carteEngagements();
+  if (top) box.append(top);
+  const pu = cartePush();
+  if (pu) box.append(pu);
   const ag = S.echeances[0];
-  if (ag) box.append(el('div', {class: 'card teal'},
+  if (ag) box.append(el('div', {class: 'card ' + (top ? 'pale' : 'teal')},
     el('div', {class: 'kick'}, 'Prochaine échéance'),
     el('div', {class: 'big'}, ag.titre),
     el('div', {class: 'muted'}, dlong(ag.date) + ' · ' + dans(ag.date) + (ag.lieu ? ' · ' + ag.lieu : ''))));
@@ -577,13 +592,14 @@ function rAccueil() {
       el('button', {class: 'btn small', onclick: () => { filtre = 'semaine'; rMissions(); go('missions'); }}, 'Voir'))));
 
   const encours = S.mes.filter((g) => g.statut === 'Pris');
-  box.append(el('div', {class: 'lienh2'}, el('h2', {}, 'Mes engagements'), S.mes.length ? el('button', {onclick: sheetSuivi}, 'Mon suivi') : null));
-  if (!S.mes.length) {
+  if (!encours.length) box.append(el('div', {class: 'lienh2'}, el('h2', {}, 'Mes engagements'), S.mes.length ? el('button', {onclick: sheetSuivi}, 'Mon suivi') : null));
+  if (encours.length) {
+    // déjà en tête de page
+  } else if (!S.mes.length) {
     const sugg = ouverts.slice(0, 1)[0];
     box.append(el('div', {class: 'card pale empty'}, el('div', {class: 'big'}, 'Rien pour l\'instant'), el('p', {}, 'Une mission t\'attend peut-être juste en dessous.')));
     if (sugg) box.append(missionCard(sugg));
   } else {
-    encours.forEach((g) => box.append(engCard(g)));
     const faits = S.mes.filter((g) => g.statut === 'Fait');
     if (faits.length) box.append(el('p', {class: 'muted', style: 'margin:4px 4px 0'}, faits.length + ' engagement' + (faits.length > 1 ? 's' : '') + ' tenu' + (faits.length > 1 ? 's' : '') + '. Merci.'));
   }
@@ -818,6 +834,7 @@ function maj(etat) {
   const n = S.missions.filter((m) => m.ouvert && !m.moi && interesse(m)).length;
   const b = $('#badge'); b.textContent = n; b.hidden = !n;
   rAccueil(); rMissions(); rJouer(); rCA(); rChiffres();
+  badge();
   rRang();
   if (avant && S.jeu) {
     const d = S.jeu.moi.total - avant.total;
@@ -879,6 +896,92 @@ function ecranCode(erreur) {
     el('p', {class: 'foot'}, 'Pas de code ? Demande ton lien personnel à Émile.'));
 }
 
+/* ---------- engagements en tête ---------- */
+function urgence(g) { if (!g.echeance) return 9; return ecart(S.aujourdhui, g.echeance); }
+function aRappeler() { return S.mes.filter((g) => g.statut === 'Pris' && urgence(g) <= 3); }
+function quandEng(g) {
+  if (!g.echeance) return el('span', {}, g.date ? dlong(g.date) : 'Sans échéance');
+  const n = urgence(g);
+  if (n < 0) return el('span', {class: 'retard'}, 'En retard de ' + (-n) + ' j');
+  if (n <= 3) return el('span', {class: 'proche'}, 'Échéance ' + (n === 0 ? 'aujourd\'hui' : n === 1 ? 'demain' : 'dans ' + n + ' jours'));
+  return el('span', {}, 'Avant le ' + dfr(g.echeance));
+}
+function carteEngagements() {
+  const enc = S.mes.filter((g) => g.statut === 'Pris').sort((a, b) => urgence(a) - urgence(b));
+  if (!enc.length) return null;
+  const tenus = S.mes.filter((g) => g.statut === 'Fait').length;
+  return el('div', {class: 'card teal eng-top'},
+    el('div', {class: 'kick'}, 'Tes engagements'),
+    el('div', {class: 'big'}, enc.length + ' en cours' + (tenus ? ' · ' + tenus + ' tenu' + (tenus > 1 ? 's' : '') : '')),
+    enc.slice(0, 4).map((g) => el('div', {class: 'ligne'},
+      el('div', {class: 'grow'}, el('div', {class: 't'}, g.titre), el('div', {}, quandEng(g), g.date && g.echeance ? ' · ' + dlong(g.date) : '')),
+      el('button', {class: 'btn small', onclick: () => sheetFait(g)}, 'Fait ?'))),
+    el('button', {class: 'lien', onclick: sheetSuivi}, enc.length > 4 ? 'Voir les ' + enc.length + ' engagements' : 'Mon suivi complet'));
+}
+function rappelOuverture() {
+  const urg = aRappeler();
+  if (!urg.length || BOOT.fait) return;
+  const cle = 'ayeka-ca-rappel-' + S.aujourdhui;
+  try { if (localStorage.getItem(cle)) return; localStorage.setItem(cle, '1'); } catch (e) {}
+  openSheet(el('div', {},
+    el('div', {class: 'kick'}, 'Rappel'),
+    el('h3', {id: 'sh-title'}, urg.length > 1 ? 'Tu t\'es engagé sur ' + urg.length + ' choses' : 'Tu t\'es engagé'),
+    urg.map((g) => el('div', {class: 'ligne'}, el('div', {class: 't'}, g.titre),
+      el('div', {class: 'm'}, quandEng(g), g.date ? ' · ' + dlong(g.date) : ''),
+      el('div', {class: 'act'}, el('button', {class: 'btn small', onclick: () => sheetFait(g)}, 'C\'est fait / je ne peux plus'), agendaBtn(g)))),
+    el('div', {class: 'act'}, el('button', {class: 'btn ghost', onclick: closeSheet}, 'Je m\'en occupe'))));
+}
+function badge() {
+  const n = aRappeler().length;
+  try { if (n && navigator.setAppBadge) navigator.setAppBadge(n); else if (navigator.clearAppBadge) navigator.clearAppBadge(); } catch (e) {}
+}
+
+/* ---------- notifications push ---------- */
+const PUSH_OK = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+function cleOctets(b64) {
+  const s = atob(b64.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((b64.length + 3) % 4));
+  return Uint8Array.from(s, (c) => c.charCodeAt(0));
+}
+async function abonner() {
+  const reg = await navigator.serviceWorker.ready;
+  let sub = await reg.pushManager.getSubscription();
+  if (!sub) {
+    const cle = await call('apiPushCle', BOOT.token);
+    if (!cle || cle.erreur) throw 'Notifications pas encore activées sur le serveur.';
+    sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: cleOctets(cle)});
+  }
+  await call('apiPushAbonner', BOOT.token, sub.toJSON());
+  try { localStorage.setItem('ayeka-ca-push', S.aujourdhui); } catch (e) {}
+}
+async function activerPush(btn) {
+  btn.disabled = true;
+  try {
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') { toast('Notifications refusées. Tu peux les réactiver dans les réglages du téléphone.'); rAccueil(); return; }
+    await abonner();
+    toast('Notifications activées.');
+  } catch (e) { toast(String(e)); }
+  rAccueil();
+}
+/** Une fois par semaine, on redonne l'abonnement au serveur (il peut changer). */
+function pushEntretien() {
+  if (!PUSH_OK || Notification.permission !== 'granted') return;
+  let der = '';
+  try { der = localStorage.getItem('ayeka-ca-push') || ''; } catch (e) {}
+  if (der && ecart(der, S.aujourdhui) < 7) return;
+  abonner().catch(() => {});
+}
+function cartePush() {
+  if (!PUSH_OK || Notification.permission !== 'default') return null;
+  if (IOS && !STANDALONE) return null;
+  try { if (localStorage.getItem('ayeka-ca-push-vu')) return null; } catch (e) {}
+  const fermer = el('button', {class: 'x', 'aria-label': 'Masquer', onclick: () => { try { localStorage.setItem('ayeka-ca-push-vu', '1'); } catch (e) {} rAccueil(); }}, '×');
+  const btn = el('button', {class: 'btn', onclick: () => activerPush(btn)}, 'Activer les notifications');
+  return el('div', {class: 'card pale install'},
+    el('div', {class: 'grow'}, el('b', {}, 'Ne rate rien'), el('div', {class: 'muted'}, 'Un rappel sur ton téléphone avant chaque échéance, et le point du dimanche. Jamais pendant Chabbat.'),
+      el('div', {class: 'act'}, btn)), fermer);
+}
+
 /* ---------- installation ---------- */
 let invite = null;
 addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); invite = e; if (S) rAccueil(); });
@@ -920,6 +1023,8 @@ document.addEventListener('visibilitychange', async () => {
     if (r && r.erreur) return lienInvalide();
     maj(r);
     if (BOOT.fait) { const g = S.mes.find((x) => x.id === BOOT.fait && x.statut === 'Pris'); if (g) sheetFait(g); }
+    else if (!(S.chabbat && S.chabbat.actif)) rappelOuverture();
+    pushEntretien();
   } catch (e) {
     if (!S) $('#accueil').replaceChildren(el('div', {class: 'card empty'}, el('div', {class: 'big'}, 'Connexion impossible'), el('p', {}, String(e))));
     else toast('Hors ligne : affichage de la dernière version.');
