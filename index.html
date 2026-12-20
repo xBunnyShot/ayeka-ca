@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ayeka · CA</title>
+<meta name="theme-color" content="#1a5a62">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ayeka CA">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script src="config.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=EB+Garamond:ital,wght@0,500;0,600;1,500&family=Frank+Ruhl+Libre:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#1a5a62;--teal2:#2a7a82;--pale:#b3d7db;--pale2:#e4f1f2;--cream:#f5f3ee;--gold:#c9a24a;--gold2:#f3e3b8;--ink:#0d1b2a;--muted:#5d6b74;--line:#e2e6e3;--ok:#2f7d4f;--bad:#b4442f;
+  --serif:'EB Garamond',Georgia,serif;--sans:'DM Sans',system-ui,-apple-system,sans-serif;--r:22px 7px 22px 22px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.45}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.app{max-width:560px;margin:0 auto;min-height:100vh;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+header.top{background:var(--teal);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 22px 26px;border-radius:0 0 30px 30px;position:relative;overflow:hidden}
+.brand{display:flex;align-items:center;justify-content:space-between}
+.brand b{letter-spacing:.32em;font-size:13px}
+.brand span{color:var(--pale);font-size:12px}
+.wm{position:absolute;right:-6px;bottom:-34px;font-family:'Frank Ruhl Libre',serif;font-size:130px;opacity:.07;line-height:1;pointer-events:none}
+header.top h1{font-family:var(--serif);font-weight:500;font-size:30px;line-height:1.15;margin:18px 0 4px}
+header.top p{margin:0;color:var(--pale);font-size:14px}
+main{padding:18px 16px 8px}
+.view{display:none;animation:in .25s ease-out}
+.view.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.view,.sheet,.toast{animation:none!important;transition:none!important}}
+h2{font-family:var(--serif);font-weight:600;font-size:22px;margin:26px 4px 10px}
+h2:first-child{margin-top:4px}
+.sub{color:var(--muted);font-size:14px;margin:-6px 4px 12px}
+.card{background:#fff;border-radius:var(--r);padding:16px 18px;margin-bottom:12px;box-shadow:0 1px 0 rgba(13,27,42,.05)}
+.card.teal{background:var(--teal);color:#fff}
+.card.pale{background:var(--pale2)}
+.card.gold{background:var(--gold2)}
+.kick{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--teal2)}
+.card.teal .kick{color:var(--pale)}
+.big{font-family:var(--serif);font-size:26px;line-height:1.15;margin:6px 0 2px}
+.muted{color:var(--muted);font-size:14px}
+.card.teal .muted{color:var(--pale)}
+.count{display:inline-flex;align-items:center;justify-content:center;min-width:54px;height:54px;border-radius:16px 5px 16px 16px;background:var(--gold);color:var(--ink);font-family:var(--serif);font-size:26px;font-weight:600;padding:0 8px}
+.row{display:flex;gap:14px;align-items:center}
+.grow{flex:1;min-width:0}
+.mission{display:flex;gap:14px;align-items:flex-start}
+.date{flex:0 0 52px;text-align:center;border-radius:14px 4px 14px 14px;background:var(--pale2);padding:7px 0 6px;color:var(--teal)}
+.date b{display:block;font-family:var(--serif);font-size:24px;line-height:1}
+.date span{font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.date.ico{display:flex;align-items:center;justify-content:center;height:52px;font-size:22px}
+.mission h3{margin:0;font-size:16px;font-weight:700;line-height:1.3}
+.mission p{margin:3px 0 0;color:var(--muted);font-size:14px;line-height:1.35}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--teal2);margin-bottom:3px}
+.act{margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{border-radius:999px;padding:11px 18px;font-weight:700;font-size:15px;background:var(--teal);color:#fff;min-height:44px}
+.btn.gold{background:var(--gold);color:var(--ink)}
+.btn.ghost{background:transparent;border:1.5px solid var(--teal);color:var(--teal)}
+.btn.small{padding:8px 14px;min-height:36px;font-size:14px}
+.btn:active{transform:scale(.97)}
+.btn[disabled]{opacity:.5}
+.taken{font-size:14px;color:var(--muted)}
+.taken b{color:var(--ink)}
+.mine{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--ok);font-size:14px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin:0 -16px 6px;padding-left:16px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border-radius:999px;padding:8px 14px;background:#fff;border:1px solid var(--line);font-size:14px;font-weight:500;white-space:nowrap}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip i{font-style:normal;opacity:.6;margin-left:4px}
+.group{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:18px 4px 8px}
+.more{width:100%;padding:12px;color:var(--teal);font-weight:700}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{background:#fff;border-radius:var(--r);padding:14px 14px 13px}
+.kpi .v{font-family:var(--serif);font-size:30px;line-height:1.05;margin:4px 0 6px;white-space:nowrap}
+.kpi .l{font-size:13px;color:var(--muted);line-height:1.25}
+.pill{display:inline-block;margin-top:8px;font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;background:var(--pale2);color:var(--teal)}
+.pill.hausse{background:#e2f2e8;color:var(--ok)}
+.pill.baisse{background:#f8e3de;color:var(--bad)}
+.pill.alerte{background:var(--gold2);color:#7a5a10}
+.kpi .ph{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.35}
+.lb{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.lb:last-child{border:0}
+.lb .n{font-family:var(--serif);font-size:18px;color:var(--gold);text-align:center}
+.bar{height:6px;border-radius:3px;background:var(--pale2);margin-top:5px;overflow:hidden}
+.bar div{height:100%;background:var(--teal2);border-radius:3px}
+.feed{padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.feed:last-child{border:0}
+.feed b{font-weight:700}
+.prog{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.prog:last-child{border:0}
+.prog .d{flex:0 0 66px;color:var(--muted);font-size:13px}
+.prog .t{font-weight:600;font-size:15px}
+.dec{padding:10px 0;border-bottom:1px solid var(--line)}
+.dec:last-child{border:0}
+.dec b{display:block}
+.empty{text-align:center;padding:26px 14px;color:var(--muted)}
+.empty .big{color:var(--ink)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:20}
+nav.tabs div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+nav.tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:500;color:var(--muted);padding:6px 0;position:relative}
+nav.tabs button svg{width:24px;height:24px}
+nav.tabs button.on{color:var(--teal)}
+nav.tabs button.on::after{content:'';position:absolute;top:0;width:22px;height:3px;border-radius:2px;background:var(--gold)}
+.badge{position:absolute;top:2px;left:calc(50% + 6px);background:var(--gold);color:var(--ink);font-size:10px;font-weight:700;border-radius:999px;padding:1px 6px}
+.veil{position:fixed;inset:0;background:rgba(13,27,42,.45);z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.veil.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#fff;border-radius:26px 26px 0 0;padding:10px 20px calc(22px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;transform:translateY(105%);transition:transform .25s ease-out;max-height:88vh;overflow-y:auto}
+.sheet{visibility:hidden}
+.sheet.on{transform:none;visibility:visible}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 14px}
+.sheet h3{font-family:var(--serif);font-size:24px;font-weight:600;margin:4px 0 6px;line-height:1.2}
+label.f{display:block;font-size:13px;font-weight:700;margin:16px 0 6px;color:var(--muted)}
+.inp{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--cream);color:var(--ink)}
+.inp:focus{outline:none;border-color:var(--teal2)}
+textarea.inp{min-height:84px;resize:vertical}
+.sheet .act{margin-top:20px}
+.sheet .act .btn{flex:1}
+.err{color:var(--bad);font-size:14px;margin-top:10px}
+.toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-20px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;z-index:60;opacity:0;transition:all .25s;max-width:90vw;text-align:center;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.sk{background:linear-gradient(90deg,#ece9e2 25%,#f6f4ef 50%,#ece9e2 75%);background-size:200% 100%;animation:sh 1.2s infinite;border-radius:16px;height:86px;margin-bottom:12px}
+@keyframes sh{to{background-position:-200% 0}}
+.done-ico{width:64px;height:64px;border-radius:50%;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;margin:6px auto 10px}
+a{color:var(--teal)}
+.rank{display:flex;align-items:center;gap:10px;margin-top:14px}
+.rank .pill2{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:4px 11px;font-size:13px;font-weight:700;white-space:nowrap}
+.rank .xpbar{flex:1;height:7px;border-radius:4px;background:rgba(255,255,255,.18);overflow:hidden}
+.rank .xpbar div{height:100%;background:var(--gold);border-radius:4px;transition:width .6s ease-out}
+.rank small{color:var(--pale);font-size:12px;white-space:nowrap}
+.xp{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;background:var(--gold2);color:#6b4f0e;white-space:nowrap}
+.xp.all{background:var(--pale2);color:var(--teal)}
+.voies{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.voie b{display:block;font-size:13px}
+.voie span{font-size:12px;color:var(--pale)}
+.voie .bar{background:rgba(255,255,255,.18);margin-top:6px}
+.voie .bar div{background:var(--gold)}
+.voie.al .bar div{background:var(--pale)}
+.rangnom{font-family:var(--serif);font-size:34px;line-height:1.05;margin:4px 0}
+.micro{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.micro:last-child{border:0}
+.micro .ok{color:var(--ok);font-weight:700;font-size:14px;white-space:nowrap}
+.badges{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.badge2{border-radius:var(--r);padding:14px;background:#fff;border:1.5px dashed var(--line);color:var(--muted)}
+.badge2.on{background:var(--gold2);border:1.5px solid var(--gold);color:var(--ink)}
+.badge2 .ic{font-size:22px;line-height:1;margin-bottom:6px;filter:grayscale(1);opacity:.5}
+.badge2.on .ic{filter:none;opacity:1}
+.badge2 b{display:block;font-size:14px;line-height:1.25}
+.badge2 small{display:block;font-size:12px;margin-top:4px;line-height:1.3}
+.lead{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.lead:last-child{border:0}
+.lead.me{background:var(--pale2);margin:0 -18px;padding:10px 18px}
+.lead .n{font-family:var(--serif);font-size:18px;color:var(--gold);text-align:center}
+.q-choice{display:block;width:100%;text-align:left;padding:14px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--cream);margin:8px 0;font-weight:500;line-height:1.35}
+.q-choice.good{border-color:var(--ok);background:#e2f2e8}
+.q-choice.bad{border-color:var(--bad);background:#f8e3de}
+.q-meta{display:flex;justify-content:space-between;align-items:center}
+.dots{display:flex;gap:5px}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--gold)}
+.levelup{font-family:var(--serif);font-size:40px;color:var(--teal);margin:4px 0}
+.chabbat{position:fixed;inset:0;z-index:70;background:#17142B;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px}
+.chabbat .glow{position:absolute;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(242,166,59,.35),transparent 70%);top:18%;pointer-events:none}
+.chabbat h1{font-family:var(--serif);font-weight:500;font-size:44px;margin:0 0 10px;position:relative}
+.chabbat p{color:#FBE9C4;max-width:320px;margin:0 0 8px;position:relative}
+.chabbat button{margin-top:26px;color:#8FC6E6;text-decoration:underline;font-size:14px;position:relative}
+details.rangs summary{cursor:pointer;font-weight:700;color:var(--teal);list-style:none}
+details.rangs summary::-webkit-details-marker{display:none}
+.rg{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.rg:last-child{border:0}
+.rg b{min-width:84px}
+.rg.cur{color:var(--teal);font-weight:700}
+.foot{font-size:12px;color:var(--muted);text-align:center;margin:22px 0 6px}
+.install{display:flex;gap:12px;align-items:flex-start}
+.install .x{color:var(--muted);font-size:20px;line-height:1;padding:2px 4px}
+.etapes{margin:8px 0 0;padding-left:18px;font-size:14px}
+.etapes li{margin:3px 0}
+.code{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:#fff;border-radius:8px;padding:6px 8px;word-break:break-all;margin-top:8px}
+.sous{border-top:1px solid var(--line);margin-top:12px}
+.sl{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.sl:last-child{border:0;padding-bottom:0}
+.sl .grow b{font-size:15px}
+.sl .grow div{font-size:13px;color:var(--muted)}
+.sl.pris{opacity:.6}
+.deplier{margin-top:10px;color:var(--teal);font-weight:700;font-size:14px;padding:6px 0}
+.lienh2{display:flex;align-items:baseline;justify-content:space-between;margin:26px 4px 10px}
+.lienh2 h2{margin:0}
+.lienh2 button{color:var(--teal);font-weight:700;font-size:14px}
+.choix{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.choix:last-of-type{border:0}
+.choix input{width:22px;height:22px;accent-color:var(--teal)}
+.hors{width:100%;text-align:left;padding:12px 4px;color:var(--muted);font-size:14px}
+.hors b{color:var(--teal)}
+.sui{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 6px}
+.sui div{background:var(--pale2);border-radius:14px 4px 14px 14px;padding:10px;text-align:center}
+.sui b{display:block;font-family:var(--serif);font-size:24px;line-height:1.1}
+.sui span{font-size:12px;color:var(--muted)}
+.ligne{padding:11px 0;border-bottom:1px solid var(--line)}
+.ligne:last-child{border:0}
+.ligne .t{font-weight:700}
+.ligne .m{font-size:13px;color:var(--muted)}
+.ligne .act{margin-top:8px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand"><b>AYEKA</b><span>Conseil d'administration</span></div>
+    <div class="wm">איכה</div>
+    <h1 id="hello">Bonjour</h1>
+    <p id="hello-sub">Chargement…</p>
+    <div class="rank" id="rank" hidden><span class="pill2" id="rank-nom"></span><div class="xpbar"><div id="rank-bar" style="width:0"></div></div><small id="rank-xp"></small></div>
+  </header>
+
+  <main>
+    <section class="view on" id="v-accueil">
+      <div id="accueil"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+    </section>
+    <section class="view" id="v-missions">
+      <h2>Je le fais</h2>
+      <p class="sub">Ce dont Ayeka a besoin dans les six prochaines semaines. Un geste suffit pour t'engager ; c'est noté dans le planning et tu reçois un rappel.</p>
+      <div class="chips" id="chips"></div>
+      <div id="missions"></div>
+      <div class="card pale" style="margin-top:18px">
+        <div class="row"><div class="grow"><b>Autre chose en tête ?</b><div class="muted">Propose ton propre engagement.</div></div>
+        <button class="btn small" id="btn-libre">Je m'engage</button></div>
+      </div>
+    </section>
+    <section class="view" id="v-jouer">
+      <div id="jouer"></div>
+    </section>
+    <section class="view" id="v-ca">
+      <div id="ca"></div>
+    </section>
+    <section class="view" id="v-chiffres">
+      <div id="chiffres"></div>
+    </section>
+  </main>
+</div>
+
+<nav class="tabs" aria-label="Navigation">
+  <div>
+    <button data-v="accueil" class="on" aria-label="Accueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</button>
+    <button data-v="missions" aria-label="Je le fais"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.6 2.5L16 9.5"/></svg>Je le fais<span class="badge" id="badge" hidden></span></button>
+    <button data-v="jouer" aria-label="Jouer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>Jouer</button>
+    <button data-v="ca" aria-label="Le CA"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9.5" r="2.4"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5M15 14.6c2.6-.3 4.6 1.2 5.3 4.4"/></svg>Le CA</button>
+    <button data-v="chiffres" aria-label="Chiffres"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>Chiffres</button>
+  </div>
+</nav>
+
+<div class="veil" id="veil"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-title"><div class="grab"></div><div id="sheet-body"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<div class="chabbat" id="chabbat" hidden><div class="glow"></div><h1>Chabbat chalom</h1><p id="chabbat-txt">L'application se repose.</p><p style="font-size:14px;opacity:.8">Pas de missions, pas d'XP, pas de rappels : on se retrouve après la havdala.</p><button id="chabbat-voir">Consulter sans agir</button></div>
+
+<script>
+/* ---------- jeton : dans le lien (?m=), sinon mémorisé sur le téléphone ---------- */
+const CLE_JETON = 'ayeka-ca-jeton';
+const BOOT = (function () {
+  const q = new URLSearchParams(location.search);
+  let token = (q.get('m') || '').trim();
+  try { if (token) localStorage.setItem(CLE_JETON, token); else token = localStorage.getItem(CLE_JETON) || ''; } catch (e) {}
+  // On garde ?m= dans l'adresse : sur iPhone, l'icône de l'écran d'accueil reprend l'adresse affichée.
+  if (token && history.replaceState) history.replaceState(null, '', location.pathname + '?m=' + encodeURIComponent(token));
+  return {token: token, fait: q.get('fait') || ''};
+})();
+const STANDALONE = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+const JOURS = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
+const ICO = {CA: '⚖', AG: '★', 'Bénévolat': '♥', Libre: '✎'};
+const FILTRES = [['tout', 'Tout'], ['semaine', 'Cette semaine'], ['Kiddouch', 'Kiddouch'], ['Lecture', 'Lecture'], ['Chabbat', 'Office'], ['ca', 'CA et AG'], ['Cours', 'Cours'], ['Bénévolat', 'Bénévolat']];
+let S = null, filtre = 'tout', plus = false;
+
+const $ = (s) => document.querySelector(s);
+const el = (tag, attrs, ...kids) => {
+  const e = document.createElement(tag);
+  Object.entries(attrs || {}).forEach(([k, v]) => { if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (v !== undefined && v !== null && v !== false) e.setAttribute(k, v); });
+  kids.flat().forEach((c) => { if (c === null || c === undefined || c === false) return; e.append(c.nodeType ? c : document.createTextNode(String(c))); });
+  return e;
+};
+const pd = (iso) => { const p = String(iso).split('-').map(Number); return new Date(Date.UTC(p[0], p[1] - 1, p[2])); };
+const dfr = (iso) => { if (!iso) return ''; const d = pd(iso); return d.getUTCDate() + ' ' + MOIS[d.getUTCMonth()]; };
+const dlong = (iso) => { if (!iso) return ''; const d = pd(iso); return JOURS[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + MOIS[d.getUTCMonth()]; };
+const ecart = (a, b) => Math.round((pd(b) - pd(a)) / 864e5);
+const dans = (iso) => { const n = ecart(S.aujourdhui, iso); return n === 0 ? "aujourd'hui" : n === 1 ? 'demain' : n > 1 ? 'dans ' + n + ' jours' : 'il y a ' + (-n) + ' j'; };
+
+async function call(fn, ...args) {
+  if (!window.AYEKA_API || /XXXX/.test(window.AYEKA_API)) throw 'Adresse du serveur manquante dans config.js.';
+  let r;
+  try {
+    r = await fetch(window.AYEKA_API, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({fn: fn, args: args}), redirect: 'follow'});
+  } catch (e) { throw 'Pas de connexion. Réessaie dans un instant.'; }
+  let j;
+  try { j = await r.json(); } catch (e) { throw 'Réponse illisible du serveur (' + r.status + ').'; }
+  if (j.err) throw j.err;
+  return j.ok;
+}
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2800); }
+function cacheKey() { return 'ayeka-ca-' + BOOT.token.slice(0, 6); }
+
+/* ---------- navigation ---------- */
+function go(v) {
+  document.querySelectorAll('.view').forEach((s) => s.classList.toggle('on', s.id === 'v-' + v));
+  document.querySelectorAll('nav.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.v === v));
+  window.scrollTo({top: 0});
+}
+document.querySelectorAll('nav.tabs button').forEach((b) => b.addEventListener('click', () => go(b.dataset.v)));
+
+/* ---------- feuille du bas ---------- */
+function openSheet(content) { $('#sheet-body').replaceChildren(content); $('#sheet').classList.add('on'); $('#veil').classList.add('on'); }
+function closeSheet() { $('#sheet').classList.remove('on'); $('#veil').classList.remove('on'); }
+$('#veil').addEventListener('click', closeSheet);
+
+function sheetPrendre(m) {
+  const err = el('div', {class: 'err', hidden: true});
+  const ech = el('input', {class: 'inp', type: 'date', value: m.echeance || m.date || '', min: S.aujourdhui});
+  const note = el('textarea', {class: 'inp', placeholder: 'Facultatif : un détail, une contrainte…', maxlength: 500});
+  const ok = el('button', {class: 'btn gold', onclick: async () => {
+    ok.disabled = true; ok.textContent = 'Un instant…'; err.hidden = true;
+    try {
+      const r = await call('apiPrendre', BOOT.token, m.id, ech.value, note.value);
+      if (r && r.erreur) return lienInvalide();
+      maj(r); showDone(m);
+    } catch (e) { err.textContent = e; err.hidden = false; ok.disabled = false; ok.textContent = 'Je m\'engage'; }
+  }}, 'Je m\'engage');
+  openSheet(el('div', {},
+    el('div', {class: 'kick'}, m.type + (m.date ? ' · ' + dlong(m.date) : '')),
+    el('h3', {id: 'sh-title'}, m.titre),
+    m.detail ? el('p', {class: 'muted', style: 'margin:0'}, m.detail) : null,
+    m.places === 0 && m.pris.length ? el('p', {class: 'muted'}, 'Déjà engagés : ' + m.pris.join(', ')) : null,
+    el('p', {style: 'margin:12px 0 0'}, xpChip(Math.round(m.xp * 0.2), m.voie), el('span', {class: 'muted', style: 'margin-left:8px'}, 'tout de suite, puis +' + (m.xp - Math.round(m.xp * 0.2)) + ' XP quand c\'est fait, +10 si avant l\'échéance')),
+    el('label', {class: 'f'}, 'Je le fais avant le'), ech,
+    el('label', {class: 'f'}, 'Une précision'), note,
+    err,
+    el('div', {class: 'act'}, el('button', {class: 'btn ghost', onclick: closeSheet}, 'Annuler'), ok),
+    el('p', {class: 'muted', style: 'margin:14px 0 0;font-size:13px'}, m.source === 'Planning Chabbat' || m.source === 'Lectures Torah/Haftarah' ? 'Ton nom sera inscrit dans le planning. Rappel 3 jours avant, puis la veille.' : 'Rappel 3 jours avant l\'échéance, puis la veille.')));
+}
+
+function sheetLibre() {
+  const err = el('div', {class: 'err', hidden: true});
+  const titre = el('input', {class: 'inp', placeholder: 'Ex. : appeler trois anciens adhérents', maxlength: 200});
+  const ech = el('input', {class: 'inp', type: 'date', min: S.aujourdhui});
+  const note = el('textarea', {class: 'inp', placeholder: 'Facultatif', maxlength: 500});
+  const ok = el('button', {class: 'btn gold', onclick: async () => {
+    if (!titre.value.trim()) { err.textContent = 'Écris ce que tu t\'engages à faire.'; err.hidden = false; return; }
+    ok.disabled = true;
+    try {
+      const r = await call('apiProposer', BOOT.token, titre.value, ech.value, note.value);
+      if (r && r.erreur) return lienInvalide();
+      maj(r); showDone({titre: titre.value});
+    } catch (e) { err.textContent = e; err.hidden = false; ok.disabled = false; }
+  }}, 'Je m\'engage');
+  openSheet(el('div', {},
+    el('div', {class: 'kick'}, 'Engagement libre'),
+    el('h3', {id: 'sh-title'}, 'Je m\'engage à…'), titre,
+    el('label', {class: 'f'}, 'Avant le'), ech,
+    el('label', {class: 'f'}, 'Une précision'), note, err,
+    el('div', {class: 'act'}, el('button', {class: 'btn ghost', onclick: closeSheet}, 'Annuler'), ok)));
+}
+
+function showDone(m) {
+  const ecrit = m.source === 'Planning Chabbat' || m.source === 'Lectures Torah/Haftarah';
+  openSheet(el('div', {style: 'text-align:center;padding:6px 0 4px'},
+    el('div', {class: 'done-ico'}, svgCheck()),
+    el('h3', {id: 'sh-title'}, 'C\'est noté, merci !'),
+    el('p', {class: 'muted'}, m.titre + (ecrit ? '. Ton nom est inscrit dans le planning.' : '')),
+    el('div', {class: 'act'}, agendaBtn(m), el('button', {class: 'btn', onclick: () => { closeSheet(); sheetSuivi(); }}, 'Mon suivi'))));
+}
+
+function sheetFait(eng) {
+  const info = eng.apres ? el('input', {class: 'inp', placeholder: 'Prénom et nom de l\'intervenant', maxlength: 120}) : null;
+  openSheet(el('div', {},
+    el('div', {class: 'kick'}, 'Mon engagement'),
+    el('h3', {id: 'sh-title'}, eng.titre),
+    eng.echeance ? el('p', {class: 'muted'}, 'Échéance : ' + dlong(eng.echeance)) : null,
+    info ? el('label', {class: 'f'}, 'Qui interviendra ? Son nom sera inscrit dans le planning des cours.') : null, info,
+    el('div', {class: 'act'},
+      el('button', {class: 'btn', onclick: () => majEng(eng, 'Fait', info ? info.value : '')}, 'C\'est fait'),
+      el('button', {class: 'btn ghost', onclick: () => majEng(eng, 'Abandonné')}, 'Je ne peux plus')),
+    el('p', {class: 'muted', style: 'font-size:13px;margin-top:14px'}, '« Je ne peux plus » rouvre la mission pour quelqu\'un d\'autre et prévient Émile.')));
+}
+
+async function majEng(eng, statut, info) {
+  try {
+    const r = await call('apiMaj', BOOT.token, eng.id, statut, info || '');
+    if (r && r.erreur) return lienInvalide();
+    maj(r); closeSheet(); toast(statut === 'Fait' ? 'Bravo, c\'est noté comme fait.' : 'C\'est noté, la mission est de nouveau ouverte.');
+  } catch (e) { toast(e); }
+}
+
+function svgCheck() {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('width', '34'); s.setAttribute('height', '34');
+  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', 'm5 12.5 4.5 4.5L19 7.5'); p.setAttribute('fill', 'none'); p.setAttribute('stroke', '#fff'); p.setAttribute('stroke-width', '2.4'); p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-linejoin', 'round');
+  s.append(p); return s;
+}
+
+/* ---------- centres d'intérêt ---------- */
+const CATS = [['Lecture', 'Lire la Torah', 'Les montées et la haftara'], ['Chabbat', 'Les offices', 'Hazan, dvar Torah'], ['Kiddouch', 'Le kiddouch', 'En être responsable, ou l\'offrir'],
+  ['Cours', 'Le cours du jeudi', 'Trouver un intervenant'], ['ca', 'Le CA et l\'AG', 'Préparer un sujet, une décision'], ['Bénévolat', 'Le bénévolat', 'Accueil, relecture, vidéo']];
+const cat = (m) => (m.type === 'CA' || m.type === 'AG' ? 'ca' : m.type);
+function interesse(m) {
+  const I = (S.membre && S.membre.interets) || [];
+  if (!I.length) return true;
+  if (!CATS.some(([k]) => k === cat(m))) return true;
+  return I.indexOf(cat(m)) >= 0;
+}
+let toutVoir = false;
+function sheetInterets() {
+  const I = S.membre.interets || [];
+  const boxes = CATS.map(([k, l, d]) => {
+    const cb = el('input', {type: 'checkbox', value: k});
+    cb.checked = !I.length || I.indexOf(k) >= 0;
+    return {k, cb, row: el('label', {class: 'choix'}, cb, el('div', {class: 'grow'}, el('b', {}, l), el('div', {class: 'muted'}, d)))};
+  });
+  const err = el('div', {class: 'err', hidden: true});
+  const ok = el('button', {class: 'btn gold', onclick: async () => {
+    ok.disabled = true;
+    const v = boxes.filter((b) => b.cb.checked).map((b) => b.k);
+    try {
+      const r = await call('apiInterets', BOOT.token, v.length === CATS.length ? [] : v);
+      if (r && r.erreur) return lienInvalide();
+      toutVoir = false; maj(r); closeSheet(); toast('C\'est noté. Le reste reste accessible par les filtres.');
+    } catch (e) { err.textContent = e; err.hidden = false; ok.disabled = false; }
+  }}, 'Enregistrer');
+  openSheet(el('div', {},
+    el('div', {class: 'kick'}, 'Mes centres d\'intérêt'),
+    el('h3', {id: 'sh-title'}, 'Qu\'est-ce que tu veux voir ?'),
+    el('p', {class: 'muted', style: 'margin:0 0 6px'}, 'Les missions que tu décoches disparaissent de ton accueil et de ta liste. Elles restent accessibles par les filtres, et tu peux changer d\'avis à tout moment.'),
+    boxes.map((b) => b.row), err,
+    el('div', {class: 'act'}, el('button', {class: 'btn ghost', onclick: closeSheet}, 'Annuler'), ok)));
+}
+
+/* ---------- regroupement : un Chabbat = une carte ---------- */
+function regrouper(list) {
+  const out = [], idx = {};
+  list.forEach((m) => {
+    const fam = m.type === 'Lecture' ? 'lecture' : m.source === 'Planning Chabbat' ? 'chabbat' : null;
+    if (!fam || !m.date) { out.push({seul: m}); return; }
+    const k = fam + '|' + m.date;
+    if (!idx[k]) { idx[k] = {k, fam, date: m.date, groupe: m.groupe, items: []}; out.push(idx[k]); }
+    if (!idx[k].groupe && m.groupe) idx[k].groupe = m.groupe;
+    idx[k].items.push(m);
+  });
+  return out.map((u) => (u.items && u.items.length === 1 ? {seul: u.items[0]} : u));
+}
+const deplies = new Map();
+function actionMission(m) {
+  if (m.moi) return el('span', {class: 'mine'}, '✓ Toi');
+  if (!m.ouvert) return el('span', {class: 'taken'}, el('b', {}, m.pris.join(', ')));
+  return el('button', {class: 'btn small gold', onclick: () => sheetPrendre(m)}, 'Je le fais');
+}
+function groupeCard(u) {
+  const libres = u.items.filter((m) => m.ouvert && !m.moi);
+  const miens = u.items.filter((m) => m.moi);
+  const lecture = u.fam === 'lecture';
+  const titre = lecture ? 'Lire la Torah' : 'Chabbat' + (u.groupe ? ' ' + u.groupe : '');
+  const resume = lecture
+    ? (u.groupe ? u.groupe + ' · ' : '') + (libres.length ? libres.length + ' montée' + (libres.length > 1 ? 's' : '') + ' à lire' : 'Toutes les montées sont prises')
+    : libres.length ? libres.length + ' rôle' + (libres.length > 1 ? 's' : '') + ' à pourvoir' : 'Tout est pris';
+  const ligne = (m) => {
+    const verset = lecture ? String(m.detail || '').split(' · ').slice(u.groupe ? 1 : 0).join(' · ') : '';
+    return el('div', {class: 'sl' + (!m.ouvert && !m.moi ? ' pris' : '')},
+      el('div', {class: 'grow'}, el('b', {}, m.court || m.titre), verset ? el('div', {}, verset) : null),
+      m.ouvert && !m.moi ? xpChip(m.xp, m.voie) : null, actionMission(m));
+  };
+  const parDefaut = !lecture && ecart(S.aujourdhui, u.date) <= 7;
+  const plie = !(deplies.has(u.k) ? deplies.get(u.k) : parDefaut);
+  const libelle = (p) => (!p ? 'Replier' : libres.length ? (lecture ? 'Choisir ma montée (' : 'Choisir mon rôle (') + libres.length + ')' : 'Voir qui s\'en occupe');
+  const corps = el('div', {class: 'sous', hidden: plie}, u.items.map(ligne));
+  const bascule = el('button', {class: 'deplier', onclick: () => {
+    const p = !corps.hidden; corps.hidden = p; deplies.set(u.k, !p); bascule.textContent = libelle(p);
+  }}, libelle(plie));
+  return el('div', {class: 'card'},
+    el('div', {class: 'mission'}, dateBadge({date: u.date}),
+      el('div', {class: 'grow'}, el('div', {class: 'tag'}, (lecture ? 'Lecture' : 'Chabbat') + ' · ' + dlong(u.date)), el('h3', {}, titre), el('p', {}, resume),
+        miens.length ? el('p', {class: 'mine', style: 'margin-top:6px'}, '✓ Tu t\'occupes de : ' + miens.map((m) => (m.court || m.titre).toLowerCase()).join(', ')) : null)),
+    corps, bascule);
+}
+function uniteCard(u) { return u.seul ? missionCard(u.seul) : groupeCard(u); }
+
+/* ---------- agenda ---------- */
+function agendaUrl(g) {
+  const d = g.date || g.echeance;
+  if (!d) return '';
+  const f = (x) => x.replace(/-/g, '');
+  const lendemain = new Date(pd(d).getTime() + 864e5).toISOString().slice(0, 10);
+  const details = [g.detail || '', g.echeance && g.date && g.echeance !== g.date ? 'À faire avant le ' + dlong(g.echeance) : '', 'Application du CA d\'Ayeka'].filter(Boolean).join('\n');
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('Ayeka · ' + g.titre) + '&dates=' + f(d) + '/' + f(lendemain) + '&details=' + encodeURIComponent(details);
+}
+function agendaBtn(g, cls) {
+  const u = agendaUrl(g);
+  return u ? el('button', {class: 'btn small ' + (cls || 'ghost'), onclick: () => window.open(u, '_blank', 'noopener')}, '+ Agenda') : null;
+}
+
+/* ---------- suivi ---------- */
+function sheetSuivi() {
+  const enCours = S.mes.filter((g) => g.statut === 'Pris');
+  const tenus = S.mes.filter((g) => g.statut === 'Fait').sort((a, b) => String(b.termine).localeCompare(String(a.termine)));
+  const aLHeure = tenus.filter((g) => g.aLHeure).length;
+  const xp = S.mes.reduce((t, g) => t + (g.gagne || 0), 0);
+  const quand = (g) => {
+    if (!g.echeance) return el('span', {}, 'Sans échéance · pris le ' + dfr(g.cree));
+    const n = ecart(S.aujourdhui, g.echeance);
+    return el('span', {style: n < 0 ? 'color:var(--bad);font-weight:700' : n <= 3 ? 'color:#7a5a10;font-weight:700' : ''}, n < 0 ? 'En retard de ' + (-n) + ' j · échéance ' + dfr(g.echeance) : 'Échéance ' + dans(g.echeance) + ' (' + dfr(g.echeance) + ')');
+  };
+  openSheet(el('div', {},
+    el('div', {class: 'kick'}, 'Mon suivi'),
+    el('h3', {id: 'sh-title'}, 'Mes engagements'),
+    el('div', {class: 'sui'},
+      el('div', {}, el('b', {}, enCours.length), el('span', {}, 'en cours')),
+      el('div', {}, el('b', {}, tenus.length), el('span', {}, 'tenus')),
+      el('div', {}, el('b', {}, xp), el('span', {}, 'XP gagnés'))),
+    tenus.length ? el('p', {class: 'muted', style: 'margin:0 0 4px;font-size:13px'}, aLHeure + ' sur ' + tenus.length + ' tenus avant l\'échéance.') : null,
+    el('label', {class: 'f'}, 'En cours'),
+    enCours.length ? enCours.map((g) => el('div', {class: 'ligne'}, el('div', {class: 't'}, g.titre), el('div', {class: 'm'}, quand(g), g.date ? ' · ' + dlong(g.date) : ''),
+      el('div', {class: 'act'}, el('button', {class: 'btn small', onclick: () => sheetFait(g)}, 'Mettre à jour'), agendaBtn(g))))
+      : el('p', {class: 'muted'}, 'Rien en cours.'),
+    tenus.length ? el('label', {class: 'f'}, 'Tenus') : null,
+    tenus.map((g) => el('div', {class: 'ligne'}, el('div', {class: 't'}, '✓ ' + g.titre),
+      el('div', {class: 'm'}, (g.termine ? 'Fait le ' + dfr(g.termine) : 'Fait') + (g.aLHeure ? ' · à l\'heure' : '') + ' · +' + g.gagne + ' XP'))),
+    el('p', {class: 'muted', style: 'font-size:13px;margin:16px 0 0'}, 'Tu reçois un rappel par e-mail 3 jours avant l\'échéance, la veille et le jour même. Le bouton « C\'est fait » du mail met ce suivi à jour.'),
+    el('div', {class: 'act'}, el('button', {class: 'btn ghost', onclick: closeSheet}, 'Fermer'))));
+}
+
+/* ---------- cartes ---------- */
+function dateBadge(m) {
+  if (m.date) { const d = pd(m.date); return el('div', {class: 'date'}, el('b', {}, d.getUTCDate()), el('span', {}, MOIS[d.getUTCMonth()].replace('.', ''))); }
+  return el('div', {class: 'date ico', 'aria-hidden': 'true'}, ICO[m.type] || '•');
+}
+function missionCard(m) {
+  let act;
+  if (m.moi) act = el('span', {class: 'mine'}, '✓ Tu t\'en occupes');
+  else if (!m.ouvert) act = el('span', {class: 'taken'}, 'Pris par ', el('b', {}, m.pris.join(', ')));
+  else act = el('button', {class: 'btn small gold', onclick: () => sheetPrendre(m)}, 'Je le fais');
+  const meta = [m.type, m.echeance && !m.date ? 'avant le ' + dfr(m.echeance) : m.date ? dlong(m.date) : ''].filter(Boolean).join(' · ');
+  const chip = xpChip(m.xp, m.voie);
+  return el('div', {class: 'card'},
+    el('div', {class: 'mission'}, dateBadge(m),
+      el('div', {class: 'grow'}, el('div', {class: 'tag'}, meta), el('h3', {}, m.titre), m.detail ? el('p', {}, m.detail) : null,
+        m.places === 0 && m.pris.length && !m.moi ? el('p', {}, m.pris.length + ' déjà engagé' + (m.pris.length > 1 ? 's' : '') + ' : ' + m.pris.join(', ')) : null,
+        el('div', {class: 'act'}, act, m.moi || !m.ouvert ? null : chip))));
+}
+function xpChip(xp, voie) { return el('span', {class: 'xp' + (voie === 'Alliance' ? ' all' : ''), title: voie === 'Alliance' ? 'Voie de l\'alliance' : 'Voie de la majesté'}, '+' + xp + ' XP'); }
+function engCard(g) {
+  const urgent = g.echeance && ecart(S.aujourdhui, g.echeance) <= 3;
+  return el('div', {class: 'card' + (g.statut === 'Fait' ? '' : '')},
+    el('div', {class: 'row'},
+      el('div', {class: 'grow'},
+        el('div', {class: 'tag', style: urgent && g.statut !== 'Fait' ? 'color:var(--bad)' : ''}, g.statut === 'Fait' ? 'Fait ✓' : g.echeance ? 'Échéance ' + dans(g.echeance) : g.type),
+        el('div', {style: 'font-weight:700;' + (g.statut === 'Fait' ? 'text-decoration:line-through;color:var(--muted)' : '')}, g.titre),
+        g.date ? el('div', {class: 'muted'}, dlong(g.date)) : null),
+      g.statut === 'Fait' ? null : el('button', {class: 'btn small ghost', onclick: () => sheetFait(g)}, 'Mettre à jour')));
+}
+
+/* ---------- vues ---------- */
+function rAccueil() {
+  const box = $('#accueil'); box.replaceChildren();
+  const ag = S.echeances[0];
+  if (ag) box.append(el('div', {class: 'card teal'},
+    el('div', {class: 'kick'}, 'Prochaine échéance'),
+    el('div', {class: 'big'}, ag.titre),
+    el('div', {class: 'muted'}, dlong(ag.date) + ' · ' + dans(ag.date) + (ag.lieu ? ' · ' + ag.lieu : ''))));
+
+  const inst = carteInstall();
+  if (inst) box.append(inst);
+  const ouverts = S.missions.filter((m) => m.ouvert && !m.moi && interesse(m));
+  const proches = ouverts.filter((m) => (m.date || m.echeance) && ecart(S.aujourdhui, m.date || m.echeance) <= 7);
+  box.append(el('div', {class: 'card'},
+    el('div', {class: 'row'}, el('div', {class: 'count'}, proches.length),
+      el('div', {class: 'grow'}, el('b', {}, proches.length > 1 ? 'missions à prendre cette semaine' : 'mission à prendre cette semaine'), el('div', {class: 'muted'}, ouverts.length + ' sur six semaines · ' + S.stats.prisCeMois + ' engagement' + (S.stats.prisCeMois > 1 ? 's' : '') + ' pris ce mois-ci')),
+      el('button', {class: 'btn small', onclick: () => { filtre = 'semaine'; rMissions(); go('missions'); }}, 'Voir'))));
+
+  const encours = S.mes.filter((g) => g.statut === 'Pris');
+  box.append(el('div', {class: 'lienh2'}, el('h2', {}, 'Mes engagements'), S.mes.length ? el('button', {onclick: sheetSuivi}, 'Mon suivi') : null));
+  if (!S.mes.length) {
+    const sugg = ouverts.slice(0, 1)[0];
+    box.append(el('div', {class: 'card pale empty'}, el('div', {class: 'big'}, 'Rien pour l\'instant'), el('p', {}, 'Une mission t\'attend peut-être juste en dessous.')));
+    if (sugg) box.append(missionCard(sugg));
+  } else {
+    encours.forEach((g) => box.append(engCard(g)));
+    const faits = S.mes.filter((g) => g.statut === 'Fait');
+    if (faits.length) box.append(el('p', {class: 'muted', style: 'margin:4px 4px 0'}, faits.length + ' engagement' + (faits.length > 1 ? 's' : '') + ' tenu' + (faits.length > 1 ? 's' : '') + '. Merci.'));
+  }
+
+  const semaine = regrouper(S.missions.filter((m) => interesse(m) && (m.ouvert || m.moi) && (m.date || m.echeance) && ecart(S.aujourdhui, m.date || m.echeance) <= 7))
+    .filter((u) => (u.seul ? u.seul.ouvert && !u.seul.moi : u.items.some((m) => m.ouvert && !m.moi))).slice(0, 3);
+  if (semaine.length) {
+    box.append(el('h2', {}, 'Cette semaine, on a besoin de toi'));
+    semaine.forEach((u) => box.append(uniteCard(u)));
+  }
+  if (!S.membre.interetsChoisis) box.append(el('div', {class: 'card pale'}, el('div', {class: 'row'}, el('div', {class: 'grow'}, el('b', {}, 'Tu ne lis pas la Torah ? Pas de kiddouch pour toi ?'), el('div', {class: 'muted'}, 'Choisis ce que tu veux voir ; le reste reste accessible.')), el('button', {class: 'btn small', onclick: sheetInterets}, 'Choisir'))));
+
+  const micros = S.jeu ? S.jeu.micro.filter((x) => !x.fait).slice(0, 3) : [];
+  if (micros.length) {
+    box.append(el('h2', {}, 'En deux minutes'));
+    box.append(el('div', {class: 'card'}, micros.map(microRow)));
+  }
+
+  if (S.activite.length) {
+    box.append(el('h2', {}, 'Ils s\'engagent'));
+    box.append(el('div', {class: 'card'}, S.activite.slice(0, 5).map((a) => el('div', {class: 'feed'}, el('b', {}, a.qui), a.statut === 'Fait' ? ' a fait : ' : ' prend : ', a.titre))));
+  }
+
+  if (S.programme.length) {
+    box.append(el('h2', {id: 'accueil-programme'}, 'Prochains rendez-vous'));
+    box.append(el('div', {class: 'card'}, S.programme.slice(0, 5).map((p) => el('div', {class: 'prog'}, el('div', {class: 'd'}, dlong(p.date)), el('div', {}, el('div', {class: 'tag'}, p.type), el('div', {class: 't'}, p.titre), p.detail ? el('div', {class: 'muted'}, p.detail) : null)))));
+  }
+  box.append(el('p', {class: 'foot'}, 'Ce lien et ce code sont personnels : ils t\'identifient.'));
+}
+
+function correspond(m, f) {
+  f = f || filtre;
+  if (f === 'tout') return toutVoir || interesse(m);
+  if (f === 'semaine') return (toutVoir || interesse(m)) && (m.date || m.echeance) && ecart(S.aujourdhui, m.date || m.echeance) <= 7;
+  if (f === 'ca') return m.type === 'CA' || m.type === 'AG';
+  return m.type === f;
+}
+function rMissions() {
+  const visibles = S.missions.filter((m) => m.ouvert || m.moi || m.pris.length);
+  const chips = $('#chips'); chips.replaceChildren();
+  FILTRES.forEach(([k, l]) => {
+    const n = visibles.filter((m) => m.ouvert && !m.moi && correspond(m, k)).length;
+    if (k !== 'tout' && !n) return;
+    chips.append(el('button', {class: 'chip' + (filtre === k ? ' on' : ''), onclick: () => { filtre = k; plus = false; rMissions(); }}, l, el('i', {}, n)));
+  });
+  chips.append(el('button', {class: 'chip', onclick: sheetInterets}, '⚙ Mes choix'));
+  const box = $('#missions'); box.replaceChildren();
+  const list = visibles.filter((m) => correspond(m)).sort((a, b) => (a.date || a.echeance || '9999').localeCompare(b.date || b.echeance || '9999'));
+  const unites = regrouper(list);
+  const libre = (u) => (u.seul ? u.seul.ouvert && !u.seul.moi : u.items.some((m) => m.ouvert && !m.moi));
+  unites.sort((a, b) => libre(b) - libre(a));
+  const masquees = filtre === 'tout' || filtre === 'semaine' ? visibles.filter((m) => m.ouvert && !m.moi && !interesse(m)) : [];
+  if (!unites.length) box.append(el('div', {class: 'card empty'}, el('div', {class: 'big'}, 'Tout est pris'), el('p', {}, 'Rien à pourvoir ici pour l\'instant. Merci à tous.')));
+  const groupe = (u) => { const m = u.seul || u.items[0]; const d = m.date || m.echeance; if (!libre(u)) return 'Déjà pris'; if (!d) return 'Quand tu veux'; const n = ecart(S.aujourdhui, d); return n <= 7 ? 'Cette semaine' : n <= 14 ? 'Semaine prochaine' : 'Plus tard'; };
+  const max = plus ? unites.length : 8;
+  let g0 = null;
+  unites.slice(0, max).forEach((u) => { const g = groupe(u); if (g !== g0) { box.append(el('div', {class: 'group'}, g)); g0 = g; } box.append(uniteCard(u)); });
+  if (unites.length > max) box.append(el('button', {class: 'more', onclick: () => { plus = true; rMissions(); }}, 'Voir les ' + (unites.length - max) + ' autres'));
+  if (masquees.length && !toutVoir) {
+    const types = Array.from(new Set(masquees.map((m) => (CATS.find(([k]) => k === cat(m)) || [0, m.type])[1].toLowerCase())));
+    box.append(el('button', {class: 'hors', onclick: () => { toutVoir = true; rMissions(); }}, masquees.length + ' mission' + (masquees.length > 1 ? 's' : '') + ' hors de tes choix (' + types.join(', ') + '). ', el('b', {}, 'Les afficher')));
+  } else if (toutVoir && S.membre.interets.length) {
+    box.append(el('button', {class: 'hors', onclick: () => { toutVoir = false; rMissions(); }}, el('b', {}, 'Revenir à mes choix')));
+  }
+}
+
+const ICB = {tide: '⚖', ishhalakha: '📜', batisseur: '🏛', dignite: '🤝', baalkore: '📖', torahoumadda: '🎓', nertamid: '🕯'};
+function microRow(x) {
+  return el('div', {class: 'micro'},
+    el('div', {class: 'grow'}, el('b', {}, x.titre), el('div', {class: 'muted'}, x.detail)),
+    x.fait ? el('span', {class: 'ok'}, '✓ ' + (x.frequence === 'unique' ? 'fait' : x.frequence === 'jour' ? 'demain' : 'la semaine prochaine'))
+      : el('button', {class: 'btn small gold', onclick: (ev) => faireMicro(x, ev.currentTarget)}, '+' + x.xp + ' XP'));
+}
+async function faireMicro(x, btn) {
+  if (x.lien && /^https?:\/\//.test(x.lien)) window.open(x.lien, '_blank', 'noopener');
+  else if (x.lien && x.lien[0] === '#') {
+    const cible = x.lien.slice(1);
+    const vue = ['accueil', 'missions', 'jouer', 'ca', 'chiffres'].find((v) => cible.indexOf(v) === 0) || 'accueil';
+    go(vue);
+    const elc = document.getElementById(cible); if (elc && cible !== vue) setTimeout(() => elc.scrollIntoView({behavior: 'smooth'}), 120);
+  }
+  if (btn) btn.disabled = true;
+  try { const r = await call('apiMicro', BOOT.token, x.id); if (r && r.erreur) return lienInvalide(); maj(r); }
+  catch (e) { toast(e); if (btn) btn.disabled = false; }
+}
+function rJouer() {
+  const box = $('#jouer'); box.replaceChildren();
+  if (!S.jeu) return;
+  const J = S.jeu, p = J.moi;
+  box.append(el('h2', {}, 'Jouer'));
+  box.append(el('div', {class: 'card teal'},
+    el('div', {class: 'kick'}, 'Ton rang'),
+    el('div', {class: 'rangnom'}, p.rang.nom),
+    el('div', {class: 'muted'}, p.rang.sens),
+    el('div', {class: 'rank', style: 'margin-top:12px'}, el('div', {class: 'xpbar'}, el('div', {style: 'width:' + p.progression + '%'})),
+      el('small', {}, p.prochain ? 'encore ' + (p.prochain.min - p.total) + ' XP pour ' + p.prochain.nom : 'rang le plus haut')),
+    el('div', {class: 'voies'},
+      voieBox('Majesté', 'Adam I : bâtir, organiser', p.majeste, ''),
+      voieBox('Alliance', 'Adam II : étudier, accueillir', p.alliance, 'al')),
+    el('p', {class: 'muted', style: 'font-size:12px;margin:12px 0 0'}, 'Les deux voies viennent de « The Lonely Man of Faith » de Rav Soloveitchik. Cette semaine : +' + p.semaine + ' XP.')));
+
+  const q = J.quiz;
+  box.append(el('div', {class: 'card gold'},
+    el('div', {class: 'row'},
+      el('div', {class: 'grow'}, el('div', {class: 'kick', style: 'color:#7a5a10'}, 'Quiz de la semaine'),
+        el('b', {style: 'font-size:17px'}, q.restant ? q.restant + ' question' + (q.restant > 1 ? 's' : '') + ' t\'attend' + (q.restant > 1 ? 'ent' : '') : 'Terminé pour cette semaine'),
+        el('div', {class: 'muted'}, 'Orthodoxie moderne, nos pratiques, Ayeka en chiffres. ' + XP_Q + ' XP par bonne réponse. ' + q.justes + ' bonne' + (q.justes > 1 ? 's' : '') + ' réponse' + (q.justes > 1 ? 's' : '') + ' au total.')),
+      q.restant && q.disponibles ? el('button', {class: 'btn', onclick: lancerQuiz}, 'Jouer') : null)));
+
+  box.append(el('h2', {}, 'Micro-tâches'));
+  box.append(el('p', {class: 'sub'}, 'Petites actions, petit XP. Elles reviennent chaque semaine.'));
+  box.append(el('div', {class: 'card'}, J.micro.map(microRow)));
+
+  box.append(el('h2', {}, 'Badges'));
+  box.append(el('p', {class: 'sub'}, 'Chacun rapporte 30 XP. Ils portent le nom de ceux qui ont pensé l\'orthodoxie moderne.'));
+  box.append(el('div', {class: 'badges'}, J.badges.map((b) => el('div', {class: 'badge2' + (b.obtenu ? ' on' : '')},
+    el('div', {class: 'ic', 'aria-hidden': 'true'}, ICB[b.id] || '★'), el('b', {}, b.nom), el('small', {}, b.ref + ' · ' + (b.obtenu ? 'obtenu' : b.regle))))));
+
+  box.append(el('h2', {}, 'Le classement du CA'));
+  box.append(el('div', {class: 'card'}, J.classement.map((c, i) => el('div', {class: 'lead' + (c.moi ? ' me' : '')},
+    el('div', {class: 'n'}, i + 1), el('div', {}, el('b', {}, c.nom + (c.moi ? ' (toi)' : '')), el('div', {class: 'muted'}, c.rang + (c.semaine ? ' · +' + c.semaine + ' XP cette semaine' : ''))),
+    el('div', {style: 'font-weight:700'}, c.total + ' XP')))));
+
+  box.append(el('details', {class: 'card rangs'}, el('summary', {}, 'Les sept rangs'),
+    J.rangs.map((r) => el('div', {class: 'rg' + (r.nom === p.rang.nom ? ' cur' : '')}, el('b', {}, r.nom), el('div', {}, el('div', {}, r.sens), el('div', {class: 'muted', style: 'font-size:12px'}, 'à partir de ' + r.min + ' XP'))))));
+
+  box.append(el('div', {class: 'card pale'}, el('div', {class: 'kick'}, 'Bientôt · Saison 1'), el('b', {}, 'Beit Hillel contre Beit Chammaï'),
+    el('div', {class: 'muted'}, 'Deux équipes, une saison de quatre semaines, et une règle tirée d\'Érouvin 13b : on marque aussi en remerciant l\'autre camp.')));
+}
+const XP_Q = 10;
+function voieBox(nom, sous, val, cls) {
+  const max = Math.max(S.jeu.moi.majeste, S.jeu.moi.alliance, 60);
+  return el('div', {class: 'voie ' + cls}, el('b', {}, nom + ' · ' + val + ' XP'), el('span', {}, sous), el('div', {class: 'bar'}, el('div', {style: 'width:' + Math.round(100 * val / max) + '%'})));
+}
+async function lancerQuiz() {
+  openSheet(el('div', {class: 'empty'}, 'Chargement des questions…'));
+  try {
+    const qs = await call('apiQuiz', BOOT.token);
+    if (qs && qs.erreur) return lienInvalide();
+    if (!qs.length) { openSheet(el('div', {class: 'empty'}, el('div', {class: 'big'}, 'Plus de questions'), el('p', {}, 'Tu as tout fait pour cette semaine.'))); return; }
+    question(qs, 0, 0);
+  } catch (e) { closeSheet(); toast(e); }
+}
+function question(qs, i, score) {
+  const q = qs[i];
+  const exp = el('div', {});
+  const suivant = el('button', {class: 'btn', hidden: true}, i + 1 < qs.length ? 'Question suivante' : 'Voir mon score');
+  const boutons = q.choix.map((c) => el('button', {class: 'q-choice', onclick: async () => {
+    boutons.forEach((b) => { b.disabled = true; });
+    try {
+      const r = await call('apiRepondre', BOOT.token, q.id, c);
+      boutons.forEach((b) => { if (b.textContent === r.bonne) b.classList.add('good'); else if (b.textContent === c) b.classList.add('bad'); });
+      exp.replaceChildren(el('p', {style: 'font-weight:700;margin:12px 0 4px;color:' + (r.juste ? 'var(--ok)' : 'var(--bad)')}, r.juste ? 'Juste ! +' + XP_Q + ' XP' : 'Pas tout à fait.'),
+        el('p', {class: 'muted', style: 'margin:0'}, r.explication), r.source ? el('p', {class: 'muted', style: 'font-size:12px;margin:6px 0 0'}, 'Source : ' + r.source) : null);
+      S = r.etat; score += r.juste ? 1 : 0;
+      suivant.hidden = false;
+      suivant.onclick = () => (i + 1 < qs.length ? question(qs, i + 1, score) : finQuiz(score, qs.length));
+    } catch (e) { exp.replaceChildren(el('p', {class: 'err'}, String(e))); }
+  }}, c));
+  openSheet(el('div', {},
+    el('div', {class: 'q-meta'}, el('div', {class: 'kick'}, q.theme), el('div', {class: 'dots'}, qs.map((_, k) => el('i', {class: k <= i ? 'on' : ''})))),
+    el('h3', {id: 'sh-title', style: 'font-size:21px'}, q.question), boutons, exp, el('div', {class: 'act'}, suivant)));
+}
+function finQuiz(score, n) {
+  maj(S);
+  openSheet(el('div', {style: 'text-align:center;padding:6px 0'},
+    el('div', {class: 'kick'}, 'Quiz de la semaine'), el('div', {class: 'levelup'}, score + ' / ' + n),
+    el('p', {class: 'muted'}, score === n ? 'Sans faute. Rav Lamm serait content.' : score ? 'Bien joué. Les explications restent dans ta mémoire, c\'est le but.' : 'On apprend surtout de ses erreurs.'),
+    el('div', {class: 'act'}, el('button', {class: 'btn gold', onclick: closeSheet}, 'Fermer'))));
+}
+
+function rCA() {
+  const box = $('#ca'); box.replaceChildren();
+  box.append(el('h2', {}, 'Le CA'));
+  const ag = S.echeances[0];
+  if (ag) box.append(el('div', {class: 'card teal'}, el('div', {class: 'kick'}, 'Prochaine échéance'), el('div', {class: 'big'}, ag.titre), el('div', {class: 'muted'}, dlong(ag.date) + ' · ' + dans(ag.date)),
+    ag.detail ? el('ul', {style: 'margin:10px 0 0;padding-left:18px'}, ag.detail.split(' · ').map((x) => el('li', {}, x))) : null));
+  const sujets = S.missions.filter((m) => m.type === 'CA');
+  box.append(el('h2', {}, 'À trancher avant l\'AG'));
+  box.append(el('p', {class: 'sub'}, 'Chaque sujet a besoin d\'un membre qui le prépare et présente une proposition.'));
+  sujets.forEach((m) => box.append(missionCard(m)));
+  const ag2 = S.missions.filter((m) => m.type === 'AG');
+  if (ag2.length) { box.append(el('h2', {}, 'Préparer l\'AG')); ag2.forEach((m) => box.append(missionCard(m))); }
+  if (S.decisions.length) {
+    box.append(el('h2', {}, 'Déjà décidé'));
+    box.append(el('div', {class: 'card'}, S.decisions.map((d) => el('div', {class: 'dec'}, el('b', {}, d.titre), d.detail ? el('span', {class: 'muted'}, d.detail + ' ') : null, el('span', {class: 'muted', style: 'font-size:12px'}, d.source)))));
+  }
+}
+
+function rChiffres() {
+  const box = $('#chiffres'); box.replaceChildren();
+  box.append(el('h2', {}, 'Nos chiffres'));
+  box.append(el('p', {class: 'sub'}, 'L\'essentiel, mis à jour à chaque nouvel export.'));
+  box.append(el('div', {class: 'kpis'}, S.chiffres.map((k) => el('div', {class: 'kpi'}, el('div', {class: 'l'}, k.libelle), el('div', {class: 'v'}, k.valeur),
+    k.comparaison ? el('span', {class: 'pill ' + (k.tendance || '')}, k.comparaison) : null, k.phrase ? el('div', {class: 'ph'}, k.phrase) : null))));
+  if (S.lecteurs.length) {
+    const max = Math.max(...S.lecteurs.map((l) => l.montees), 1);
+    box.append(el('h2', {}, 'Nos lecteurs les plus fidèles'));
+    box.append(el('p', {class: 'sub'}, 'Montées de la Torah lues sur les douze derniers mois. Merci à eux.'));
+    box.append(el('div', {class: 'card'}, S.lecteurs.map((l, i) => el('div', {class: 'lb'}, el('div', {class: 'n'}, i + 1),
+      el('div', {}, el('b', {}, l.nom), el('div', {class: 'bar'}, el('div', {style: 'width:' + Math.round(100 * l.montees / max) + '%'}))),
+      el('div', {class: 'muted'}, l.montees + ' montées')))));
+  }
+  box.append(el('div', {class: 'card gold', style: 'margin-top:14px'}, el('b', {}, S.stats.faits + ' engagement' + (S.stats.faits > 1 ? 's' : '') + ' tenu' + (S.stats.faits > 1 ? 's' : '')), el('div', {class: 'muted'}, S.stats.engages + ' membre' + (S.stats.engages > 1 ? 's' : '') + ' ont un engagement en cours.')));
+  const src = Array.from(new Set(S.chiffres.map((k) => k.source).filter(Boolean)));
+  if (src.length) box.append(el('p', {class: 'foot'}, 'Sources : ' + src.join(' · ')));
+}
+
+function maj(etat) {
+  const avant = S && S.jeu ? {total: S.jeu.moi.total, rang: S.jeu.moi.rang.nom} : null;
+  S = etat;
+  try { localStorage.setItem(cacheKey(), JSON.stringify(etat)); } catch (e) {}
+  document.querySelector('nav.tabs').hidden = false;
+  $('#hello').textContent = 'Bonjour ' + S.membre.prenom;
+  const enc = S.mes.filter((g) => g.statut === 'Pris').length;
+  $('#hello-sub').textContent = enc ? 'Tu as ' + enc + ' engagement' + (enc > 1 ? 's' : '') + ' en cours.' : 'Que peux-tu prendre en charge cette semaine ?';
+  const n = S.missions.filter((m) => m.ouvert && !m.moi && interesse(m)).length;
+  const b = $('#badge'); b.textContent = n; b.hidden = !n;
+  rAccueil(); rMissions(); rJouer(); rCA(); rChiffres();
+  rRang();
+  if (avant && S.jeu) {
+    const d = S.jeu.moi.total - avant.total;
+    if (S.jeu.moi.rang.nom !== avant.rang && d > 0) levelUp();
+    else if (d > 0) setTimeout(() => toast('+' + d + ' XP'), 350);
+  }
+  chabbatEcran();
+}
+let chabbatVu = false;
+function chabbatEcran() {
+  const c = S.chabbat || {};
+  const box = $('#chabbat');
+  box.hidden = !c.actif || chabbatVu;
+  if (c.actif) $('#chabbat-txt').textContent = 'L\'application se repose' + (c.fin ? ' jusqu\'à la havdala, ' + (c.finJour ? dlong(c.finJour) + ' à ' : 'à ') + c.fin : '') + '.';
+}
+$('#chabbat-voir').addEventListener('click', () => { chabbatVu = true; $('#chabbat').hidden = true; });
+function rRang() {
+  if (!S.jeu) return;
+  const p = S.jeu.moi;
+  $('#rank').hidden = false;
+  $('#rank-nom').textContent = p.rang.nom;
+  $('#rank-bar').style.width = p.progression + '%';
+  $('#rank-xp').textContent = p.prochain ? p.total + ' / ' + p.prochain.min + ' XP' : p.total + ' XP';
+}
+function levelUp() {
+  const p = S.jeu.moi;
+  setTimeout(() => openSheet(el('div', {style: 'text-align:center;padding:8px 0'},
+    el('div', {class: 'kick'}, 'Nouveau rang'),
+    el('div', {class: 'levelup'}, p.rang.nom),
+    el('p', {class: 'muted'}, p.rang.sens),
+    el('div', {class: 'act'}, el('button', {class: 'btn gold', onclick: closeSheet}, 'Continuer')))), 1600);
+}
+
+function lienInvalide() {
+  closeSheet();
+  try { localStorage.removeItem(CLE_JETON); } catch (e) {}
+  ecranCode(BOOT.token ? 'Ce code n\'est pas reconnu.' : '');
+}
+function ecranCode(erreur) {
+  go('accueil');
+  $('#hello').textContent = 'Bienvenue';
+  $('#hello-sub').textContent = 'Application du CA d\'Ayeka';
+  $('#rank').hidden = true;
+  document.querySelector('nav.tabs').hidden = true;
+  const inp = el('input', {class: 'inp', placeholder: 'Colle ici ton code ou ton lien', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false'});
+  const err = el('div', {class: 'err', hidden: !erreur}, erreur || '');
+  const ok = el('button', {class: 'btn gold', onclick: () => {
+    const v = inp.value.trim();
+    const m = v.match(/[?&]m=([^&#\s]+)/);
+    const code = decodeURIComponent(m ? m[1] : v).replace(/\s+/g, '');
+    if (code.length < 12) { err.textContent = 'Ce code est trop court : copie-le en entier.'; err.hidden = false; return; }
+    try { localStorage.setItem(CLE_JETON, code); } catch (e) {}
+    location.replace(location.pathname + '?m=' + encodeURIComponent(code));
+  }}, 'Entrer');
+  $('#accueil').replaceChildren(el('div', {class: 'card'},
+    el('div', {class: 'big'}, 'Ton code personnel'),
+    el('p', {class: 'muted'}, 'Il est dans le lien reçu par e-mail, après « m= ». Si tu viens d\'installer l\'application sur iPhone, il est déjà copié : colle-le.'),
+    inp, err, el('div', {class: 'act'}, ok)),
+    el('p', {class: 'foot'}, 'Pas de code ? Demande ton lien personnel à Émile.'));
+}
+
+/* ---------- installation ---------- */
+let invite = null;
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); invite = e; if (S) rAccueil(); });
+addEventListener('appinstalled', () => { invite = null; if (S) rAccueil(); });
+function carteInstall() {
+  if (STANDALONE) return null;
+  try { if (localStorage.getItem('ayeka-ca-install-vu')) return null; } catch (e) {}
+  const fermer = el('button', {class: 'x', 'aria-label': 'Masquer', onclick: () => { try { localStorage.setItem('ayeka-ca-install-vu', '1'); } catch (e) {} rAccueil(); }}, '×');
+  if (invite) return el('div', {class: 'card gold install'},
+    el('div', {class: 'grow'}, el('b', {}, 'Installe l\'application'), el('div', {class: 'muted'}, 'Une icône Ayeka sur ton téléphone, qui s\'ouvre comme une vraie appli.'),
+      el('div', {class: 'act'}, el('button', {class: 'btn', onclick: async () => { invite.prompt(); await invite.userChoice; invite = null; rAccueil(); }}, 'Installer'))), fermer);
+  if (IOS) {
+    const copier = el('button', {class: 'btn small', onclick: async () => {
+      try { await navigator.clipboard.writeText(BOOT.token); copier.textContent = 'Code copié'; } catch (e) { copier.textContent = 'Copie impossible : recopie le code'; }
+    }}, 'Copier mon code');
+    return el('div', {class: 'card gold install'},
+      el('div', {class: 'grow'}, el('b', {}, 'Installe l\'application sur ton iPhone'),
+        el('ol', {class: 'etapes'}, el('li', {}, 'Touche « Copier mon code » ci-dessous.'), el('li', {}, 'Dans Safari, touche le bouton Partager (carré avec une flèche).'), el('li', {}, 'Choisis « Sur l\'écran d\'accueil », puis « Ajouter ».'), el('li', {}, 'Ouvre l\'icône Ayeka CA et colle ton code. Une seule fois.')),
+        el('div', {class: 'code'}, BOOT.token), el('div', {class: 'act'}, copier)), fermer);
+  }
+  return null;
+}
+
+$('#btn-libre').addEventListener('click', sheetLibre);
+
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+// Au retour dans l'appli (après quelques minutes en arrière-plan), on recharge les données.
+let quitte = Date.now();
+document.addEventListener('visibilitychange', async () => {
+  if (document.hidden) { quitte = Date.now(); return; }
+  if (!S || Date.now() - quitte < 120000) return;
+  try { const r = await call('apiEtat', BOOT.token); if (r && !r.erreur) maj(r); } catch (e) {}
+});
+(async function demarrer() {
+  if (!BOOT.token) return ecranCode('');
+  try { const c = localStorage.getItem(cacheKey()); if (c) maj(JSON.parse(c)); } catch (e) {}
+  try {
+    const r = await call('apiEtat', BOOT.token);
+    if (r && r.erreur) return lienInvalide();
+    maj(r);
+    if (BOOT.fait) { const g = S.mes.find((x) => x.id === BOOT.fait && x.statut === 'Pris'); if (g) sheetFait(g); }
+  } catch (e) {
+    if (!S) $('#accueil').replaceChildren(el('div', {class: 'card empty'}, el('div', {class: 'big'}, 'Connexion impossible'), el('p', {}, String(e))));
+    else toast('Hors ligne : affichage de la dernière version.');
+  }
+})();
+</script>
+</body>
+</html>
