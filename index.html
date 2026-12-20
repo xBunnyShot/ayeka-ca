@@ -627,7 +627,7 @@ function rAccueil() {
     box.append(el('h2', {id: 'accueil-programme'}, 'Prochains rendez-vous'));
     box.append(el('div', {class: 'card'}, S.programme.slice(0, 5).map((p) => el('div', {class: 'prog'}, el('div', {class: 'd'}, dlong(p.date)), el('div', {}, el('div', {class: 'tag'}, p.type), el('div', {class: 't'}, p.titre), p.detail ? el('div', {class: 'muted'}, p.detail) : null)))));
   }
-  box.append(el('p', {class: 'foot'}, 'Ce lien et ce code sont personnels : ils t\'identifient.'));
+  box.append(el('p', {class: 'foot'}, 'Ce lien et ce code sont personnels : ils t\'identifient. ', PUSH_OK ? el('button', {style: 'color:var(--teal);font-size:12px;text-decoration:underline', onclick: () => diagPush('')}, 'Notifications') : null));
 }
 
 function correspond(m, f) {
@@ -942,16 +942,33 @@ function cleOctets(b64) {
   const s = atob(b64.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((b64.length + 3) % 4));
   return Uint8Array.from(s, (c) => c.charCodeAt(0));
 }
+function sansAttendre(p, ms, msg) { return Promise.race([p, new Promise((_, ko) => setTimeout(() => ko(msg), ms))]); }
+async function cleServeur() {
+  let cle;
+  try { cle = await call('apiPushCle', BOOT.token); }
+  catch (e) { throw /inconnue/i.test(String(e)) ? 'Le serveur n\'a pas encore la nouvelle version : colle le nouveau Code.gs puis publie une Nouvelle version.' : 'Serveur : ' + e; }
+  if (cle && cle.erreur) throw 'Code personnel non reconnu par le serveur.';
+  if (!cle) throw 'Clés de notification absentes sur le serveur : lance initialiser() dans Apps Script.';
+  return cle;
+}
 async function abonner() {
-  const reg = await navigator.serviceWorker.ready;
+  const reg = await sansAttendre(navigator.serviceWorker.ready, 8000, 'Le service de l\'appli ne démarre pas : ferme et rouvre l\'appli.');
+  const cle = await cleServeur();
   let sub = await reg.pushManager.getSubscription();
-  if (!sub) {
-    const cle = await call('apiPushCle', BOOT.token);
-    if (!cle || cle.erreur) throw 'Notifications pas encore activées sur le serveur.';
-    sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: cleOctets(cle)});
+  if (sub) {
+    // Abonnement créé avec une autre clé : on le refait.
+    const k = sub.options && sub.options.applicationServerKey ? new Uint8Array(sub.options.applicationServerKey) : null;
+    const attendu = cleOctets(cle);
+    if (k && (k.length !== attendu.length || k.some((v, i) => v !== attendu[i]))) { await sub.unsubscribe(); sub = null; }
   }
-  await call('apiPushAbonner', BOOT.token, sub.toJSON());
+  if (!sub) {
+    try { sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: cleOctets(cle)}); }
+    catch (e) { throw 'Le téléphone refuse l\'abonnement : ' + (e && e.message ? e.message : e); }
+  }
+  const r = await call('apiPushAbonner', BOOT.token, sub.toJSON()).catch((e) => { throw /inconnue/i.test(String(e)) ? 'Le serveur n\'a pas encore la nouvelle version : publie une Nouvelle version du Code.gs.' : 'Enregistrement refusé : ' + e; });
+  if (r && r.erreur) throw 'Code personnel non reconnu par le serveur.';
   try { localStorage.setItem('ayeka-ca-push', S.aujourdhui); } catch (e) {}
+  return sub;
 }
 async function activerPush(btn) {
   btn.disabled = true;
@@ -960,8 +977,39 @@ async function activerPush(btn) {
     if (perm !== 'granted') { toast('Notifications refusées. Tu peux les réactiver dans les réglages du téléphone.'); rAccueil(); return; }
     await abonner();
     toast('Notifications activées.');
-  } catch (e) { toast(String(e)); }
+  } catch (e) { rAccueil(); return diagPush(String(e)); }
   rAccueil();
+}
+
+/** Diagnostic : chaque étape de l'abonnement, avec ce qui bloque. */
+async function diagPush(erreur) {
+  const lignes = el('div', {});
+  const etat = (ok, t, d) => lignes.append(el('div', {class: 'ligne'}, el('div', {class: 't', style: 'color:' + (ok === true ? 'var(--ok)' : ok === false ? 'var(--bad)' : 'var(--muted)')}, (ok === true ? '✓ ' : ok === false ? '✗ ' : '… ') + t), d ? el('div', {class: 'm'}, d) : null));
+  const err = el('p', {class: 'err', hidden: !erreur}, erreur || '');
+  const go = el('button', {class: 'btn gold', onclick: async () => {
+    go.disabled = true; err.hidden = true;
+    try {
+      if (Notification.permission === 'default') await Notification.requestPermission();
+      if (Notification.permission !== 'granted') throw 'Notifications refusées dans les réglages du téléphone.';
+      await abonner(); toast('Notifications activées.'); closeSheet(); rAccueil();
+    } catch (e) { err.textContent = String(e); err.hidden = false; go.disabled = false; verifier(); }
+  }}, 'Réessayer l\'activation');
+  async function verifier() {
+    lignes.replaceChildren();
+    if (!PUSH_OK) { etat(false, 'Ce navigateur ne gère pas les notifications', IOS ? 'Sur iPhone : iOS 16.4 ou plus, et l\'appli installée sur l\'écran d\'accueil.' : 'Utilise Chrome.'); return; }
+    etat(STANDALONE ? true : IOS ? false : null, STANDALONE ? 'Appli installée' : 'Ouverte dans le navigateur', IOS && !STANDALONE ? 'Sur iPhone, les notifications ne marchent que depuis l\'icône de l\'écran d\'accueil.' : '');
+    etat(Notification.permission === 'granted' ? true : Notification.permission === 'denied' ? false : null, 'Permission : ' + ({granted: 'accordée', denied: 'refusée', default: 'pas encore demandée'})[Notification.permission], Notification.permission === 'denied' ? 'Réglages du téléphone > Notifications > Ayeka CA (ou Chrome > Paramètres du site).' : '');
+    let reg = null;
+    try { reg = await sansAttendre(navigator.serviceWorker.ready, 5000, 'non'); etat(true, 'Service de l\'appli actif'); } catch (e) { etat(false, 'Service de l\'appli inactif', 'Ferme complètement l\'appli puis rouvre-la.'); }
+    try { await cleServeur(); etat(true, 'Serveur prêt'); } catch (e) { etat(false, 'Serveur', String(e)); }
+    if (reg) {
+      const sub = await reg.pushManager.getSubscription().catch(() => null);
+      etat(sub ? true : false, sub ? 'Téléphone abonné' : 'Téléphone pas encore abonné', sub ? new URL(sub.endpoint).host : '');
+    }
+  }
+  openSheet(el('div', {}, el('div', {class: 'kick'}, 'Notifications'), el('h3', {id: 'sh-title'}, 'État des notifications'), lignes, err,
+    el('div', {class: 'act'}, go, el('button', {class: 'btn ghost', onclick: closeSheet}, 'Fermer'))));
+  verifier();
 }
 /** Une fois par semaine, on redonne l'abonnement au serveur (il peut changer). */
 function pushEntretien() {
