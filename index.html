@@ -89,6 +89,13 @@ h2:first-child{margin-top:4px}
 .lb .n{font-family:var(--serif);font-size:18px;color:var(--gold);text-align:center}
 .bar{height:6px;border-radius:3px;background:var(--pale2);margin-top:5px;overflow:hidden}
 .bar div{height:100%;background:var(--teal2);border-radius:3px}
+.qui{padding:12px 0;border-bottom:1px solid var(--line)}
+.qui:first-child{padding-top:0}.qui:last-child{border-bottom:0;padding-bottom:0}
+.qui-h{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:4px}
+.qui-h span{font-size:13px;color:var(--muted)}
+.qui-e{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:3px 0}
+.qui-e span:last-child{white-space:nowrap;color:var(--muted);font-size:13px}
+.qui-e .retard{color:var(--bad);font-weight:600}
 .insc{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
 .insc:last-child,.alr:last-child{border-bottom:0}
 .insc span{color:var(--muted);font-size:13px;text-align:right}
@@ -800,6 +807,7 @@ function rCA() {
   const ag = S.echeances[0];
   if (ag) box.append(el('div', {class: 'card teal'}, el('div', {class: 'kick'}, 'Prochaine échéance'), el('div', {class: 'big'}, ag.titre), el('div', {class: 'muted'}, dlong(ag.date) + ' · ' + dans(ag.date)),
     ag.detail ? el('ul', {style: 'margin:10px 0 0;padding-left:18px'}, ag.detail.split(' · ').map((x) => el('li', {}, x))) : null));
+  rQuiFaitQuoi(box);
   const sujets = S.missions.filter((m) => m.type === 'CA');
   box.append(el('h2', {}, 'À trancher avant l\'AG'));
   box.append(el('p', {class: 'sub'}, 'Chaque sujet a besoin d\'un membre qui le prépare et présente une proposition.'));
@@ -810,6 +818,21 @@ function rCA() {
     box.append(el('h2', {}, 'Déjà décidé'));
     box.append(el('div', {class: 'card'}, S.decisions.map((d) => el('div', {class: 'dec'}, el('b', {}, d.titre), d.detail ? el('span', {class: 'muted'}, d.detail + ' ') : null, el('span', {class: 'muted', style: 'font-size:12px'}, d.source)))));
   }
+}
+
+function rQuiFaitQuoi(box) {
+  const E = S.equipe;
+  if (!E || !E.length) return;
+  const avec = E.filter((x) => x.encours.length), sans = E.filter((x) => !x.encours.length);
+  box.append(el('h2', {}, 'Qui fait quoi'));
+  box.append(el('p', {class: 'sub'}, avec.length + ' membre' + (avec.length > 1 ? 's' : '') + ' sur ' + E.length + ' ' + (avec.length > 1 ? 'ont' : 'a') + ' un engagement en cours.'));
+  if (avec.length) box.append(el('div', {class: 'card'}, avec.map((x) => el('div', {class: 'qui'},
+    el('div', {class: 'qui-h'}, el('b', {}, x.nom + (x.moi ? ' (toi)' : '')), el('span', {}, x.fonction)),
+    x.encours.map((g) => el('div', {class: 'qui-e'}, el('span', {}, g.titre),
+      el('span', {class: g.retard ? 'retard' : ''}, g.retard ? 'en retard' : g.echeance ? 'avant le ' + dfr(g.echeance) : g.date ? dfr(g.date) : ''))),
+    x.faits30 ? el('div', {class: 'muted', style: 'font-size:13px;margin-top:4px'}, x.faits30 + ' fait' + (x.faits30 > 1 ? 's' : '') + ' ces 30 derniers jours') : null))));
+  if (sans.length) box.append(el('div', {class: 'card pale'}, el('div', {class: 'kick'}, 'Sans engagement en cours'),
+    el('p', {style: 'margin:6px 0 0'}, sans.map((x) => x.nom + (x.moi ? ' (toi)' : '') + (x.faits30 ? ' · ' + x.faits30 + ' fait' + (x.faits30 > 1 ? 's' : '') + ' sur 30 jours' : '')).join(', '))));
 }
 
 /* ---------- HelloAsso en direct ---------- */
